@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>OS Visualization & Simulation Report - OS-ArchLab</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 20mm 20mm 20mm 20mm;
+    @bottom-center {
+      content: counter(page);
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 12pt;
+    }
+  }
+
+  *, *:before, *:after {
+    box-sizing: border-box;
+    font-family: 'Times New Roman', Times, serif !important;
+  }
+
+  body {
+    font-family: 'Times New Roman', Times, serif !important;
+    font-size: 12pt !important;
+    line-height: 1.5;
+    color: #000000;
+    background-color: #ffffff;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Main Headings: 16pt, Bold, Centered */
+  h1 {
+    font-size: 16pt !important;
+    font-weight: bold !important;
+    text-transform: uppercase;
+    text-align: center !important;
+    margin-top: 24pt;
+    margin-bottom: 8pt;
+    padding-bottom: 4pt;
+    border-bottom: 1.5pt solid #000000;
+    page-break-after: avoid;
+    color: #000000;
+  }
+
+  /* Subheadings: 14pt, Bold */
+  h2 {
+    font-size: 14pt !important;
+    font-weight: bold !important;
+    margin-top: 16pt;
+    margin-bottom: 6pt;
+    page-break-after: avoid;
+    color: #000000;
+  }
+
+  h3 {
+    font-size: 14pt !important;
+    font-weight: bold !important;
+    font-style: italic;
+    margin-top: 12pt;
+    margin-bottom: 4pt;
+    page-break-after: avoid;
+    color: #000000;
+  }
+
+  /* Body Content: 12pt */
+  p, li, td, th, div, span {
+    font-size: 12pt !important;
+    line-height: 1.5;
+    color: #000000;
+  }
+
+  p {
+    margin-top: 0;
+    margin-bottom: 8pt;
+    text-align: justify;
+  }
+
+  ul, ol {
+    margin-top: 0;
+    margin-bottom: 8pt;
+    padding-left: 24pt;
+  }
+
+  li {
+    margin-bottom: 4pt;
+  }
+
+  /* Title Page Header */
+  .title-block {
+    text-align: center;
+    border-bottom: 2pt solid #000000;
+    padding-bottom: 14pt;
+    margin-bottom: 18pt;
+  }
+
+  .inst-title {
+    font-size: 16pt !important;
+    font-weight: bold !important;
+    text-transform: uppercase;
+    letter-spacing: 0.5pt;
+    margin-bottom: 4pt;
+  }
+
+  .dept-title {
+    font-size: 14pt !important;
+    font-weight: bold !important;
+    margin-bottom: 8pt;
+  }
+
+  .report-main-title {
+    font-size: 16pt !important;
+    font-weight: bold !important;
+    text-transform: uppercase;
+    margin: 14pt 0 4pt 0;
+  }
+
+  .report-sub-title {
+    font-size: 14pt !important;
+    font-weight: normal !important;
+    font-style: italic;
+    margin: 0 0 14pt 0;
+  }
+
+  .meta-table {
+    width: 100%;
+    margin: 12pt 0;
+    border-collapse: collapse;
+  }
+
+  .meta-table td {
+    padding: 3pt 0;
+    vertical-align: top;
+    font-size: 12pt !important;
+  }
+
+  /* Standard Academic Tables */
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12pt 0;
+    page-break-inside: avoid;
+  }
+
+  table.data-table th, table.data-table td {
+    border: 1pt solid #000000;
+    padding: 5pt 7pt;
+    text-align: left;
+    font-size: 12pt !important;
+    vertical-align: top;
+  }
+
+  table.data-table th {
+    font-weight: bold !important;
+    background-color: #f2f2f2;
+    text-align: center;
+  }
+
+  .code-block {
+    background-color: #f7f7f7;
+    border: 1pt solid #cccccc;
+    padding: 8pt;
+    font-size: 11pt !important;
+    margin: 8pt 0;
+    white-space: pre-wrap;
+    page-break-inside: avoid;
+  }
+
+  .page-break {
+    page-break-after: always;
+  }
+</style>
+</head>
+<body>
+
+  <!-- COVER TITLE BLOCK -->
+  <div class="title-block">
+    <div class="inst-title">JAIN (Deemed-to-be University)</div>
+    <div class="dept-title">Department of Computer Science & Engineering</div>
+    <div style="font-size: 14pt; font-weight: bold; margin-bottom: 12pt;">
+      Course: Operating Systems (23CSE301) &bull; Module 1
+    </div>
+
+    <div class="report-main-title">OS VISUALIZATION & SIMULATION REPORT</div>
+    <div style="font-size: 14pt; font-weight: bold; margin-bottom: 4pt;">OPERATING SYSTEM ARCHITECTURE LAB (OS-ArchLab)</div>
+    <div class="report-sub-title">
+      An Interactive Hardware-Accurate Simulation Workbench for Direct Memory Access (DMA) Modes & CPU Instruction Execution Cycle Architecture
+    </div>
+
+    <table class="meta-table" style="text-align: left; margin-top: 14pt;">
+      <tr>
+        <td style="width: 50%;">
+          <strong>Submitted To:</strong><br>
+          Prof. Shivashish Gour<br>
+          Department of Computer Science & Engineering<br>
+          JAIN (Deemed-to-be University)
+        </td>
+        <td style="width: 50%;">
+          <strong>Submitted By (Project Team):</strong><br>
+          &bull; <strong>Nikhil</strong> &mdash; USN: <strong>25BTRBT026</strong><br>
+          &bull; <strong>Sakshi</strong> &mdash; USN: <strong>25BTRC0045</strong><br>
+          Department of Computer Science & Engineering
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- TABLE OF CONTRIBUTIONS -->
+  <h2>Project Team & Technical Responsibilities</h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 25%;">Team Member & USN</th>
+        <th style="width: 35%;">Module & Primary Domain</th>
+        <th style="width: 40%;">Key Technical Deliverables</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Nikhil</strong><br>USN: 25BTRBT026</td>
+        <td><strong>Direct Memory Access (DMA) & System Bus Arbitration</strong></td>
+        <td>Intel 8237 DMA finite state machine, HOLD/HLDA bus handshaking, 24-cycle logic timing waveform analyzer, interactive contention gauges, and silicon ALU X-Ray modal.</td>
+      </tr>
+      <tr>
+        <td><strong>Sakshi</strong><br>USN: 25BTRC0045</td>
+        <td><strong>CPU Instruction Execution Cycle & Machine Registers</strong></td>
+        <td>Von Neumann 3-phase machine cycle (Fetch, Decode, Execute), 31-step discrete micro-operations engine, register bank tracking (PC, MAR, MDR, IR, AC), and RAM matrix visualization.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- SECTION 1 -->
+  <h1>1. Executive Summary & Problem Formulation</h1>
+  
+  <h2>1.1 Pedagogical Context & Motivation</h2>
+  <p>
+    In contemporary computer engineering curricula, understanding low-level hardware concurrency presents a significant pedagogical obstacle. Foundational concepts such as high-impedance tri-state isolation, hardware bus arbitration handshakes (<code>HOLD</code> / <code>HLDA</code>), cycle-stealing delays, and register-transfer micro-operations occur at sub-nanosecond intervals within integrated circuits.
+  </p>
+  <p>
+    <strong>OS-ArchLab</strong> was engineered as an interactive, cycle-accurate visual simulation platform that translates abstract hardware-operating system interactions into tangible, measurable silicon events.
+  </p>
+
+  <h2>1.2 Core Architectural Bottlenecks Addressed</h2>
+  <ul>
+    <li><strong>The Programmed I/O Bottleneck:</strong> Without Direct Memory Access, the CPU must execute polling loops and individual register-shuttling instructions for every single byte moved between peripherals and RAM, starving compute threads.</li>
+    <li><strong>Bus Contention & Arbitration:</strong> The system address and data buses are shared parallel electrical conduits. If multiple devices drive signals simultaneously, electrical bus contention corrupts data. A bus arbiter is strictly required.</li>
+    <li><strong>Microscopic Machine Cycle Transparency:</strong> The Von Neumann machine cycle consists of discrete micro-operations requiring exact coordination of internal registers (PC, MAR, MDR, IR, AC) and control unit strobes.</li>
+  </ul>
+
+  <!-- SECTION 2 -->
+  <h1>2. Theoretical Foundations</h1>
+
+  <h2>2.1 Direct Memory Access (DMA) Principles</h2>
+  <p>
+    The Direct Memory Access (DMA) controller (modeled after the industry-standard Intel 8237) functions as a dedicated coprocessor that assumes bus mastership to stream data directly between I/O peripherals (such as NVMe drives or network interfaces) and physical RAM without CPU polling loops.
+  </p>
+
+  <h2>2.2 The 4-Phase Hardware Handshake Protocol</h2>
+  <ul>
+    <li><strong>Phase 1 &mdash; DMA Request (<code>DREQ = 1</code>):</strong> The I/O peripheral fills its buffer and asserts <code>DREQ</code> high to the DMA Controller.</li>
+    <li><strong>Phase 2 &mdash; Bus Request (<code>HOLD = 1</code>):</strong> The DMA Controller asserts <code>HOLD</code> to the host CPU, requesting bus mastership.</li>
+    <li><strong>Phase 3 &mdash; Bus Grant & Tri-State (<code>HLDA = 1</code>):</strong> The CPU finishes its current machine cycle, places its address, data, and control lines into high-impedance (tri-state mode <em>Z</em>), and returns <code>HLDA = 1</code>.</li>
+    <li><strong>Phase 4 &mdash; Acknowledge & Transfer (<code>DACK = 0</code>):</strong> The DMA controller asserts <code>DACK</code>, places target physical RAM addresses onto the address bus, and transfers data directly over the data bus at memory speed.</li>
+  </ul>
+
+  <h2>2.3 Comparison of the Three DMA Operating Modes</h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Architectural Metric</th>
+        <th>Burst Mode (Block Transfer)</th>
+        <th>Cycle Stealing Mode</th>
+        <th>Transparent Mode (Hidden DMA)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Bus Holding Duration</strong></td>
+        <td>Continuous until entire block is transferred.</td>
+        <td>Exactly 1 clock cycle per byte transferred.</td>
+        <td>Dynamically scheduled during CPU ALU cycles.</td>
+      </tr>
+      <tr>
+        <td><strong>CPU Operational Status</strong></td>
+        <td>Completely stalled (0% active utilization).</td>
+        <td>Interleaved execution (~50% active utilization).</td>
+        <td>Fully active (100% utilization, 0 wait-states).</td>
+      </tr>
+      <tr>
+        <td><strong>Total Transfer Time</strong></td>
+        <td>Lowest (Maximum bulk I/O throughput).</td>
+        <td>Moderate (Handshake overhead per byte).</td>
+        <td>Variable (Depends on CPU instruction mix).</td>
+      </tr>
+      <tr>
+        <td><strong>Optimal Use-Case</strong></td>
+        <td>Bulk disk sector reads, OS page swap-ins.</td>
+        <td>Real-time sensors, keyboard input streams.</td>
+        <td>High-performance systems running compute loops.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>2.4 CPU Instruction Execution Cycle & Machine Micro-Operations</h2>
+  <p>
+    Every Von Neumann instruction is processed through three fundamental sequential phases:
+  </p>
+  <ul>
+    <li><strong>Fetch Phase:</strong> Address in Program Counter (<code>PC</code>) is copied to Memory Address Register (<code>MAR</code>). A <code>MEM_READ</code> strobe retrieves the instruction word into Memory Data Register (<code>MDR</code>), which transfers to Instruction Register (<code>IR</code>). <code>PC</code> is incremented.</li>
+    <li><strong>Decode Phase:</strong> The Control Unit interprets the opcode bits and decodes the operand address.</li>
+    <li><strong>Execute Phase:</strong> The Control Unit coordinates register moves, activates the Arithmetic Logic Unit (ALU), or writes results into RAM.</li>
+  </ul>
+
+  <!-- SECTION 3 -->
+  <h1>3. System Architecture & Simulation Modules</h1>
+
+  <h2>3.1 Module 1: The DMA Modes Simulator</h2>
+  <p>
+    Module 1 implements an Intel 8237 finite state machine with interactive parameter configuration (Burst, Cycle Stealing, Transparent), configurable block sizes (8, 16, 32 bytes), and real-time execution speeds. It features:
+  </p>
+  <ul>
+    <li><strong>Interactive Gauges Cluster:</strong> Bus Saturation Gauge with live contention injection, DMA Bandwidth Gauge (PCIe Gen4, Gen5, Legacy ATA), and Clock Harmonic Overclocking (1.60 GHz to 4.80 GHz).</li>
+    <li><strong>Silicon Microarchitecture X-Ray:</strong> Popover inspection dialog revealing core register states (AX, BX, CX, DX, SP, FLAGS) and the ALU arithmetic unit.</li>
+    <li><strong>24-Cycle Digital Logic Analyzer:</strong> Cycle-synchronized square-wave oscilloscope tracing <code>CLK</code>, <code>HOLD</code>, <code>HLDA</code>, <code>DREQ</code>, and <code>DACK</code>.</li>
+  </ul>
+
+  <h2>3.2 Module 2: The CPU Instruction Execution Cycle Lab</h2>
+  <p>
+    Module 2 models a complete Von Neumann execution pipeline executing an arithmetic assembly sequence:
+  </p>
+  <div class="code-block">Address 100: LOAD 500       ; Accumulator &larr; RAM[500] (Value: 3456)
+Address 101: ADD 600        ; Accumulator &larr; Accumulator + RAM[600] (3456 + 1200 = 4656)
+Address 102: STORE 700      ; RAM[700] &larr; Accumulator (Result: 4656)
+Address 103: HALT           ; Termination</div>
+  <p>
+    The engine provides discrete clock-by-clock stepping across 31 individual micro-operations, with live telemetry reflecting values in PC, MAR, MDR, IR, and Accumulator (AC).
+  </p>
+
+  <!-- SECTION 4 -->
+  <h1>4. Experimental Results & Verification</h1>
+
+  <h2>4.1 Test Case 1: DMA Mode Performance Matrix (16-Byte Transfer Benchmark)</h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Performance Metric</th>
+        <th>Burst Mode</th>
+        <th>Cycle Stealing Mode</th>
+        <th>Transparent Mode</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Block Size Transferred</strong></td>
+        <td>16 Bytes</td>
+        <td>16 Bytes</td>
+        <td>16 Bytes</td>
+      </tr>
+      <tr>
+        <td><strong>Total System Clocks</strong></td>
+        <td>16 Cycles</td>
+        <td>32 Cycles</td>
+        <td>24 Cycles</td>
+      </tr>
+      <tr>
+        <td><strong>CPU Cycles Stalled</strong></td>
+        <td>16 Cycles (100% stalled)</td>
+        <td>16 Cycles (50% stalled)</td>
+        <td>0 Cycles (0% stalled)</td>
+      </tr>
+      <tr>
+        <td><strong>CPU Active Utilization</strong></td>
+        <td>0.0%</td>
+        <td>50.0%</td>
+        <td>100.0%</td>
+      </tr>
+      <tr>
+        <td><strong>RAM Data Integrity (0x8000+)</strong></td>
+        <td>Verified Correct</td>
+        <td>Verified Correct</td>
+        <td>Verified Correct</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>4.2 Test Case 2: Complete 31-Step RTL Micro-Operation Breakdown</h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 18%;">Instruction</th>
+        <th style="width: 12%;">Phase</th>
+        <th style="width: 8%;">Steps</th>
+        <th style="width: 42%;">Register Transfer Transitions (RTL)</th>
+        <th style="width: 20%;">Active Bus Strobes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td rowspan="3"><strong>100: LOAD 500</strong></td>
+        <td>Fetch</td>
+        <td>5</td>
+        <td>MAR &larr; 100, MDR &larr; "LOAD 500", IR &larr; "LOAD 500", PC &larr; 101</td>
+        <td>MEM_READ = 1</td>
+      </tr>
+      <tr>
+        <td>Decode</td>
+        <td>2</td>
+        <td>Opcode parsed: LOAD; Target operand address resolved: 500</td>
+        <td>None (Internal CU)</td>
+      </tr>
+      <tr>
+        <td>Execute</td>
+        <td>3</td>
+        <td>MAR &larr; 500, MDR &larr; 3456, <strong>Accumulator &larr; 3456</strong></td>
+        <td>MEM_READ = 1</td>
+      </tr>
+      <tr>
+        <td rowspan="3"><strong>101: ADD 600</strong></td>
+        <td>Fetch</td>
+        <td>5</td>
+        <td>MAR &larr; 101, MDR &larr; "ADD 600", IR &larr; "ADD 600", PC &larr; 102</td>
+        <td>MEM_READ = 1</td>
+      </tr>
+      <tr>
+        <td>Decode</td>
+        <td>2</td>
+        <td>Opcode parsed: ADD; Second operand address resolved: 600</td>
+        <td>None (Internal CU)</td>
+      </tr>
+      <tr>
+        <td>Execute</td>
+        <td>3</td>
+        <td>MAR &larr; 600, MDR &larr; 1200, <strong>Accumulator &larr; 3456 + 1200 = 4656</strong></td>
+        <td>MEM_READ = 1, ALU_OP = ADD</td>
+      </tr>
+      <tr>
+        <td rowspan="3"><strong>102: STORE 700</strong></td>
+        <td>Fetch</td>
+        <td>5</td>
+        <td>MAR &larr; 102, MDR &larr; "STORE 700", IR &larr; "STORE 700", PC &larr; 103</td>
+        <td>MEM_READ = 1</td>
+      </tr>
+      <tr>
+        <td>Decode</td>
+        <td>2</td>
+        <td>Opcode parsed: STORE; Destination address resolved: 700</td>
+        <td>None (Internal CU)</td>
+      </tr>
+      <tr>
+        <td>Execute</td>
+        <td>3</td>
+        <td>MAR &larr; 700, MDR &larr; 4656, <strong>Memory[700] &larr; 4656 in RAM</strong></td>
+        <td>MEM_WRITE = 1</td>
+      </tr>
+      <tr>
+        <td><strong>103: HALT</strong></td>
+        <td>Complete</td>
+        <td>1</td>
+        <td>Machine cycle halted. Final result in RAM[700] verified: 4656</td>
+        <td>All lines idle</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- SECTION 5 -->
+  <h1>5. Software Engineering & Deployment Architecture</h1>
+  <p>
+    The project is engineered as a zero-dependency standalone web platform and modern modular React application:
+  </p>
+  <ul>
+    <li><strong>Hosted GitHub Pages Live Prototype:</strong> <a href="https://smoothnoperator.github.io/OS-Visual-Simulation/standalone.html">https://smoothnoperator.github.io/OS-Visual-Simulation/standalone.html</a> (Repository: <code>https://github.com/SmoothnOperator/OS-Visual-Simulation</code>).</li>
+    <li><strong>Zero-Install Offline Standalone (<code>standalone.html</code>):</strong> A consolidated self-contained application file running directly in modern web browsers without internet access or Node.js runtime.</li>
+    <li><strong>React 19 Vite Development Build:</strong> Modular component structure (<code>DmaSimulator.jsx</code>, <code>InstructionCycleLab.jsx</code>, <code>CpuXrayModal.jsx</code>) with Web Audio API procedural synthesis.</li>
+  </ul>
+
+  <!-- SECTION 6 -->
+  <h1>6. Conclusion & Architectural Insights</h1>
+
+  <h2>6.1 Summary of Architectural Findings</h2>
+  <p>
+    The <strong>OS-ArchLab</strong> interactive simulation platform provides rigorous empirical proof of low-level hardware concurrency mechanisms that govern operating system performance. By transforming abstract microarchitectural protocols into cycle-accurate, observable silicon events, the workbench successfully bridges the divide between textbook operating systems theory and physical hardware implementation.
+  </p>
+  <p>
+    Through quantitative experimentation on the tripartite system bus and finite state machines, several critical architectural principles were validated:
+  </p>
+  <ul>
+    <li><strong>Elimination of the Programmed I/O Bottleneck:</strong> Without Direct Memory Access, the processor wastes billions of clock cycles executing tight polling loops and register-shuttling routines. Delegating autonomous data streaming to a dedicated bus master coprocessor (Intel 8237) releases the CPU to execute user threads concurrently.</li>
+    <li><strong>Empirical Verification of DMA Trade-Offs:</strong>
+      <ul>
+        <li><em>Burst Mode</em> achieves maximum bulk transfer throughput (16 bytes in 16 cycles) by holding bus mastership continuously, making it optimal for disk paging swap-ins, but incurs 100% CPU stall wait-states.</li>
+        <li><em>Cycle Stealing Mode</em> trades total transfer duration for system responsiveness, interleaving bus tenure so that the processor maintains ~50% active utilization, which is essential for interactive multitasking kernels.</li>
+        <li><em>Transparent Mode</em> demonstrates that dynamic bus snooping during internal ALU instruction phases enables concurrent data transfer with <strong>zero CPU stall cycles</strong> and 100% active processor efficiency.</li>
+      </ul>
+    </li>
+    <li><strong>Isolation via High-Impedance Tri-State Logic:</strong> Cycle-by-cycle logic analyzer waveforms verify that electrical bus contention is prevented through the <code>HOLD</code> / <code>HLDA</code> handshake, wherein the CPU electrically isolates its address and data lines (state <em>Z</em>) before peripheral data transfers begin.</li>
+    <li><strong>Micro-Architectural Von Neumann Determinism:</strong> The 31-step execution stepper traces the exact register-transfer level (RTL) transitions across the Program Counter (PC), Memory Address Register (MAR), Memory Data Register (MDR), Instruction Register (IR), and Accumulator (AC), confirming that internal register operations remain decoupled from external DRAM latency.</li>
+  </ul>
+
+  <h2>6.2 Practical Significance in Modern Operating Systems</h2>
+  <p>
+    While contemporary processors operate at multi-gigahertz clock rates across multi-channel PCIe Gen5/Gen6 highways, the fundamental arbitration and concurrency principles modeled in OS-ArchLab remain central to modern kernel engineering:
+  </p>
+  <ul>
+    <li><strong>Zero-Copy I/O & DMA Buffers:</strong> Modern Linux kernel subsystems (such as <code>io_uring</code>, <code>DMA-BUF</code>, and Direct I/O) directly inherit the bus mastering concepts simulated in this lab, eliminating intermediate kernel memory copies.</li>
+    <li><strong>NVMe Asynchronous Queuing:</strong> Solid-state drives rely on hardware submission and completion queues mapped into host DRAM via direct bus mastering, operating under the same request-acknowledge dynamics demonstrated in our peripheral interface.</li>
+    <li><strong>Real-Time Kernel Scheduling:</strong> Understanding bus preemption and cycle stealing is foundational for designing deterministic hard real-time operating systems (RTOS), where peripheral bus contention must not induce deadline misses in critical control threads.</li>
+  </ul>
+
+  <h2>6.3 Scope for Future Architectural Enhancements</h2>
+  <p>
+    The modular architecture of OS-ArchLab provides a scalable foundation for modeling advanced computing systems. Future technical extensions planned for subsequent development phases include:
+  </p>
+  <ul>
+    <li><strong>Scatter-Gather Virtual DMA:</strong> Simulating chained physical memory descriptors to illustrate how the OS kernel maps non-contiguous physical pages into contiguous peripheral streams under virtual memory paging.</li>
+    <li><strong>Hardware Cache Coherency Snooping (MESI / MOESI):</strong> Modeling bus snooping protocols to visualize how DMA writes to physical DRAM invalidate or update stale cache lines residing in CPU L1/L2 caches.</li>
+    <li><strong>Multicore Shared Crossbar & NUMA Topologies:</strong> Expanding the bus highway into a non-blocking crossbar interconnect with symmetric multi-core arbitration, demonstrating memory bus saturation under high multi-threaded contention.</li>
+  </ul>
+
+  <h2>6.4 Final Concluding Remarks</h2>
+  <p>
+    In conclusion, <strong>OS-ArchLab</strong> achieves its educational and technical objectives by delivering a dual-module laboratory workbench that unites cycle-accurate bus arbitration with granular instruction execution. By empowering students and researchers to inspect, step, and analyze hardware states at discrete clock intervals, the platform transforms opaque integrated circuits into an open, deterministic, and highly engaging learning environment.
+  </p>
+
+  <div style="margin-top: 24pt; border-top: 1pt solid #000000; padding-top: 8pt; text-align: center; font-size: 11pt;">
+    <em>Report submitted for the course <strong>Operating Systems (23CSE301)</strong> &bull; Department of Computer Science & Engineering &bull; JAIN (Deemed-to-be University)</em>
+  </div>
+
+</body>
+</html>

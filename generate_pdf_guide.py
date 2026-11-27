@@ -10,7 +10,10 @@ import subprocess
 import sys
 import shutil
 
-sys.stdout.reconfigure(encoding='utf-8')
+import io
+
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding='utf-8')
 
 html_content = """<!DOCTYPE html>
 <html lang="en">
@@ -222,7 +225,7 @@ html_content = """<!DOCTYPE html>
       <p class="doc-subtitle">Direct Memory Access (DMA) Modes & CPU Instruction Execution Cycle</p>
     </div>
     <div class="doc-meta">
-      <strong>Course:</strong> Operating System Concepts<br>
+      <strong>Course:</strong> Operating Systems (23CSE301)<br>
       <strong>Platform:</strong> OS-ArchLab Interactive Visualizer<br>
       <strong>Status:</strong> Evaluation & Examination Ready
     </div>

@@ -7,7 +7,7 @@
 
 ---
 
-**Course Title:** Operating Systems (CS3001)  
+**Course Title:** Operating Systems (23CSE301)  
 **Academic Module:** Module 1 — Operating System Overview & Computer System Architecture  
 
 ---
@@ -20,8 +20,6 @@ Department of Computer Science & Engineering
 * **Nikhil** (DMA Architecture, Bus Handshake & Timing Engine)  
 * **Sakshi** (Memory Hierarchy Pyramid, Cache Speed Bridge & AMAT Engine)  
 Department of Computer Science & Engineering  
-
-**Date of Submission:** November 2026  
 
 </div>
 

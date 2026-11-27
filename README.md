@@ -1,10 +1,25 @@
 # OS-ArchLab: Interactive System Architecture Simulator (Node + React Edition)
-**Module 1: Operating System Overview (Course Project / Prototype)**
-*Topics: Direct Memory Access (DMA Modes) & Multicore vs. Multiprocessor Organization*
+**Module 1: Operating System Overview (Course Project / Prototype)**  
+*Topics: Direct Memory Access (DMA Modes) & CPU Instruction Execution Cycle Architecture*
+
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-2ea44f?style=for-the-badge&logo=github)](https://smoothnoperator.github.io/OS-Visual-Simulation/standalone.html)
+[![Repository](https://img.shields.io/badge/GitHub-OS--Visual--Simulation-0969da?style=for-the-badge&logo=github)](https://github.com/SmoothnOperator/OS-Visual-Simulation)
+[![Course](https://img.shields.io/badge/Course-23CSE301-informational?style=for-the-badge)](https://github.com/SmoothnOperator/OS-Visual-Simulation)
 
 ---
 
-## ⚡ How to Run
+## 🌐 Live Prototype (Instant Web Access)
+
+You can run and interact with the complete simulation workbench directly in your web browser:
+
+* 🚀 **GitHub Pages Live Simulator:** **[https://smoothnoperator.github.io/OS-Visual-Simulation/standalone.html](https://smoothnoperator.github.io/OS-Visual-Simulation/standalone.html)**
+* 📦 **GitHub Repository:** **[https://github.com/SmoothnOperator/OS-Visual-Simulation](https://github.com/SmoothnOperator/OS-Visual-Simulation)**
+
+> 💡 **Zero Setup Required:** The standalone runner executes offline directly in modern web browsers (Chrome, Edge, Firefox, Safari) with clock stepping, digital oscilloscope logic analysis, interactive HUD gauges, and silicon-core ALU X-Ray popover.
+
+---
+
+## ⚡ How to Run Locally
 
 ### Option 1: Modern Node + React Development Server (Recommended)
 This project is built with **Node.js**, **React 19**, and **Vite** with **Lucide Icons**:
@@ -91,10 +106,9 @@ d:\code\os visual\
 
 ## 👥 Authors & Academic Submission
 
-* **Course:** Operating Systems (CS3001) — Module 1: Computer System Architecture & OS Overview
+* **Course:** Operating Systems (23CSE301) — Module 1: Computer System Architecture & OS Overview
 * **Faculty Evaluator:** **Prof. Shivashish Gour**, Department of Computer Science & Engineering
 * **Project Team & Contributions:**
-  * **Nikhil:** Topic 5 (DMA Controller Finite State Machine, 20-Cycle Logic Analyzer Oscilloscope, Memory Crossbar Turnstile Arbiter, Test Case 1)
-  * **Sakshi:** Topic 6 (Multicore vs. Multiprocessor Architecture Engine, Thermal Die Scaling, Hardware Fault Injection, 5-Gen Historical Benchmark, Test Cases 2 & 3)
-* **Date:** October 2026
+* **Nikhil:** Topic 5 (DMA Controller Finite State Machine, 20-Cycle Logic Analyzer Oscilloscope, Memory Crossbar Turnstile Arbiter, Test Case 1)
+* **Sakshi:** Topic 6 (Multicore vs. Multiprocessor Architecture Engine, Thermal Die Scaling, Hardware Fault Injection, 5-Gen Historical Benchmark, Test Cases 2 & 3)
 
