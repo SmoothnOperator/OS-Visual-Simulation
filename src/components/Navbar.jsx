@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Zap, Cpu, Volume2, VolumeX, Maximize2, Minimize2 } from 'lucide-react';
 import { soundFx } from '../utils/audioSynthesizer';
 
-export default function Navbar({ activeTab, setActiveTab, onReboot }) {
+export default function Navbar({ activeTab, setActiveTab, onReboot, onOpenPioRace }) {
   const [sfxEnabled, setSfxEnabled] = useState(false);
   const [isCinemaMode, setIsCinemaMode] = useState(false);
 
@@ -144,6 +144,19 @@ export default function Navbar({ activeTab, setActiveTab, onReboot }) {
             }}
           >
             <Cpu size={17} /> Instruction Cycle
+          </button>
+
+          <button
+            id="tabBtnPioRace"
+            className="tab-btn btn-cyber-kinetic"
+            style={{ border: '1px solid rgba(245, 158, 11, 0.4)', color: '#fbbf24' }}
+            onClick={() => {
+              try { soundFx.playClick(); } catch (e) {}
+              if (onOpenPioRace) onOpenPioRace();
+            }}
+            title="Launch Live Architectural Benchmark: Programmed I/O vs DMA"
+          >
+            <span>🏎️</span> PIO vs DMA Race
           </button>
         </nav>
 

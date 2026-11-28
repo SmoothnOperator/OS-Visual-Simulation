@@ -4,7 +4,7 @@ import { soundFx } from '../utils/audioSynthesizer';
 import HardwareGaugesCluster from './HardwareGaugesCluster';
 import CpuXrayModal from './CpuXrayModal';
 
-export default function DmaSimulator() {
+export default function DmaSimulator({ onOpenPioRace }) {
   const [mode, setMode] = useState('burst');
   const [blockSize, setBlockSize] = useState(16);
   const [speed, setSpeed] = useState(700);
@@ -257,6 +257,21 @@ export default function DmaSimulator() {
           <button className="btn btn-secondary btn-cyber-kinetic" onClick={() => resetSimulation(mode, blockSize)}>
             <RotateCcw size={16} /> Reset
           </button>
+          {onOpenPioRace && (
+            <button
+              className="btn btn-secondary btn-cyber-kinetic"
+              onClick={onOpenPioRace}
+              style={{
+                borderColor: '#f59e0b',
+                color: '#fbbf24',
+                background: 'rgba(245, 158, 11, 0.12)',
+                fontWeight: 800
+              }}
+              title="Launch Live Architectural Benchmark: Programmed I/O vs DMA"
+            >
+              🏎️ PIO vs DMA Race
+            </button>
+          )}
         </div>
 
         <div className="control-cluster">
@@ -966,6 +981,16 @@ export default function DmaSimulator() {
           </div>
         </div>
       </div>
+
+      {/* CPU MICROARCHITECTURE X-RAY MODAL */}
+      {showCpuXray && (
+        <CpuXrayModal
+          mode={mode}
+          cpuState={cpuState}
+          currentClock={currentClock}
+          onClose={() => setShowCpuXray(false)}
+        />
+      )}
     </section>
   );
 }

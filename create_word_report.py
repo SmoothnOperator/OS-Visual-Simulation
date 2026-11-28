@@ -325,6 +325,25 @@ for r_idx, row_vals in enumerate(rtl_rows):
     for c_idx, val in enumerate(row_vals):
         format_cell(rtl_t.cell(r_idx + 1, c_idx), val, bold=(c_idx == 0), font_size=11)
 
+add_heading_2("4.3 Test Case 3: Head-to-Head Benchmark — Programmed I/O (PIO) vs. DMA (64 KB)")
+pio_t = doc.add_table(rows=6, cols=3)
+pio_t.style = 'Table Grid'
+pio_t.alignment = WD_TABLE_ALIGNMENT.CENTER
+pio_cols = ["Benchmark Metric", "Programmed I/O (CPU Polling)", "DMA Controller (Intel 8237)"]
+for i, h in enumerate(pio_cols):
+    format_cell(pio_t.cell(0, i), h, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, is_header=True)
+
+pio_rows = [
+    ("Block Transfer Size", "64 KB (65,536 Bytes)", "64 KB (65,536 Bytes)"),
+    ("Clock Cost per Byte", "24 CPU Cycles (IN/TEST/MOV/LOOP)", "1 Bus Cycle (+8 Setup Clocks)"),
+    ("Total CPU Cycles Spent", "1,572,864 Clocks", "8 Setup Clocks (+65,536 Bus Clocks)"),
+    ("User Thread Availability", "0.0% (Frozen in Polling Loop)", "100.0% (Smooth 60 FPS Execution)"),
+    ("Speedup & Cycles Saved", "Baseline (1.0x)", "24.0x Faster (1,507,320 Cycles Saved)")
+]
+for r_idx, row_vals in enumerate(pio_rows):
+    for c_idx, val in enumerate(row_vals):
+        format_cell(pio_t.cell(r_idx + 1, c_idx), val, bold=(c_idx == 0))
+
 # ==========================================
 # 5. SOFTWARE ENGINEERING & DEPLOYMENT ARCHITECTURE
 # ==========================================
@@ -332,7 +351,7 @@ add_heading_1("5. Software Engineering & Deployment Architecture")
 add_body("The project is engineered as a zero-dependency standalone web platform and modern modular React application:")
 add_body(" https://smoothnoperator.github.io/OS-Visual-Simulation/standalone.html (Repository: https://github.com/SmoothnOperator/OS-Visual-Simulation)", bold_prefix="• Hosted GitHub Pages Live Prototype:")
 add_body(" A consolidated self-contained application file running directly in modern web browsers without internet access or Node.js runtime.", bold_prefix="• Zero-Install Offline Standalone (standalone.html):")
-add_body(" Modular component structure (DmaSimulator.jsx, InstructionCycleLab.jsx, CpuXrayModal.jsx) with Web Audio API procedural synthesis.", bold_prefix="• React 19 Vite Development Build:")
+add_body(" Modular component structure (DmaSimulator.jsx, InstructionCycleLab.jsx, PioRaceModal.jsx, CpuXrayModal.jsx) with Web Audio API procedural synthesis.", bold_prefix="• React 19 Vite Development Build:")
 
 # ==========================================
 # 6. EXPANDED CONCLUSION & ARCHITECTURAL INSIGHTS

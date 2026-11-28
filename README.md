@@ -47,10 +47,12 @@ d:\code\os visual\
 ├── src/
 │   ├── components/
 │   │   ├── Navbar.jsx                       # Top brand & tab routing
-│   │   ├── DmaSimulator.jsx                 # Topic 5: DMA Engine & 3 Modes
-│   │   ├── MultiArchitectureComparator.jsx  # Topic 6: Multicore vs Multiprocessor
-│   │   ├── UnifiedSystemLab.jsx             # Cross-Topic: Memory Bus Arbiter & Scenarios
-│   │   └── OsEvolutionTimeMachine.jsx       # Slides 23-39: OS Generations & DMA History
+│   │   ├── DmaSimulator.jsx                 # DMA Engine, Bus Arbitration & 3 Modes
+│   │   ├── InstructionCycleLab.jsx          # CPU Fetch-Decode-Execute 31-Step Lab
+│   │   ├── PioRaceModal.jsx                 # Head-to-Head Benchmark: Programmed I/O vs DMA
+│   │   ├── CpuXrayModal.jsx                 # Silicon ALU & Core Register X-Ray Modal
+│   │   ├── HardwareGaugesCluster.jsx        # Interactive Bus/Bandwidth/Clock Gauges
+│   │   └── StartupBootScreen.jsx            # Cybernetic POST Boot Sequence
 │   ├── App.jsx                              # Root React Application
 │   ├── main.jsx                             # React 19 Entry Point
 │   └── index.css                            # Modern glassmorphism & typography
@@ -63,52 +65,33 @@ d:\code\os visual\
 
 ---
 
-## 🖥️ What is Built in the React Interface
+## 🖥️ What is Built in the Interface
 
-### Tab 1: DMA Controller & Transfer Modes (Topic 5 - Slides 13–15)
-- **Interactive State Machine:** CPU, DMA Controller ("Station Master"), NVMe Buffer, and DRAM Target.
+### Tab 1: DMA Controller & Transfer Modes
+- **Interactive State Machine:** CPU, Intel 8237 DMA Controller, NVMe Peripheral Buffer, and DRAM Target (`0x8000+`).
 - **The 3 Transfer Modes:**
   - **Burst Mode:** Continuous block transfer with CPU stalled (proven on Gantt chart & CPU active dropping to 0%).
-  - **Cycle Stealing Mode:** 1 byte / 1 clock cycle interleaved bus sharing.
+  - **Cycle Stealing Mode:** 1 byte / 1 clock cycle interleaved bus sharing (~50% CPU utilization).
   - **Transparent Mode:** Sneaks transfers only during CPU internal ALU/Decode cycles (**100% CPU utilization, 0 stalls**).
-- **Gantt Waveform Timeline:** 20-cycle timing chart tracking CPU status, bus master, and DMA signals.
+- **24-Cycle Logic Analyzer & Gauges:** Synchronized oscilloscope waveforms (`CLK`, `HOLD`, `HLDA`, `MEMW`) and interactive HUD gauges.
+- **CPU Microarchitecture X-Ray:** Popover silicon core inspector showing register banks (`AX`, `BX`, `CX`, `DX`, `SP`, `FLAGS`) and ALU state.
 
-### Tab 2: Multicore vs. Multiprocessor Organization (Topic 6 - Slides 16–20)
-- **Dual Architectural Schematics:** Single silicon die (Multicore) vs. Motherboard sockets (Multiprocessor).
-- **Slide 18 Memory Mode Switcher:** Symmetric (SMP - Shared RAM) vs. Distributed Memory (Local RAM per Socket).
-- **Interactive "Trace Memory Path":**
-  - Multicore: `Core 1 → L1 → L2 → Shared L3 (HIT!)` in **0.8ns** with **0% motherboard bus traffic** (proves Slide 20).
-  - Multiprocessor: `Socket 1 → Cache Miss → External Bus Arbiter → System Bus → RAM` in **65ns** with heavy bus congestion!
-- **Core Scaler (Slide 17):** Toggle between **2 Cores**, **4 Cores**, and **8 Cores** with dynamic die thermal calculation ($48^\circ\text{C} \rightarrow 68^\circ\text{C} \rightarrow 89^\circ\text{C}$).
-- **Workload Mode Selector (Slide 20 Proof):** Single Multi-Threaded App vs. Multiple Independent Server Jobs.
-- **Fault-Tolerance Injections:** `Overheat Die` (all cores crash) vs. `Pull Socket 2` (Socket 1 stays alive).
-- **Real-World Analogy Card:** *"Kitchen with multiple chefs"* vs. *"Separate restaurant branches"*.
+### Tab 2: CPU Instruction Execution Cycle Lab
+- **31-Step Micro-Operation Engine:** Discrete clock stepping across **Fetch**, **Decode**, and **Execute** phases for `100: LOAD 500`, `101: ADD 600`, `102: STORE 700`, and `103: HALT`.
+- **Live Hardware Registers & Memory:** Real-time updates for `PC`, `MAR`, `MDR`, `IR`, `AC`, Control Unit bus strobes (`MEM_READ`, `MEM_WRITE`, `ALU_OP`), and RAM cells.
 
-### Tab 3: Unified System Lab (Topic 5 + 6 Synthesis)
-- **Animated Memory Bus Highway & Turnstile Queue:** Visual crossbar with Core 1, Core 2, DMA Controller, Bus Arbiter, and DRAM.
-- **Real-World OS Workload Scenarios:**
-  - 🎮 3D Gaming + Background File Download (Cycle Stealing)
-  - 💾 Database Checkpoint Disk Flush (DMA Burst Mode)
-  - 🎬 Real-Time 4K Video Streaming (Smooth Interleaving)
-- **Live System Metrics Radar Dashboard:** CPU Efficiency %, Bus Saturation %, DMA I/O Throughput MB/s, Average Bus Wait Penalty Clocks.
-- **Contention Stress Slider:** Adjust CPU memory pressure from 20% to 95% to watch bus saturation spike and stalls multiply.
-
-### Tab 4: ⏳ OS Evolution Time Machine (Slides 23–39)
-- **Interactive 5-Generation Stepper:**
-  - **1st Gen (1940s-50s) - Vacuum Tubes & Plugboards (Slide 35):** ENIAC (1945). Programmed I/O. CPU 92% idle waiting on human cards.
-  - **2nd Gen (1950s-60s) - Transistors & Batch Systems (Slide 36):** IBM 7094. Magnetic tapes. CPU halts on tape rewind.
-  - **3rd Gen (1960s-70s) - ICs & DMA Birth (Slide 37):** IBM System/360. **DMA is born!** Multiprogramming allows CPU to switch to Job B while DMA transfers. CPU utilization jumps to 78%!
-  - **4th Gen (1980s-90s) - Microchips & Multiprocessors (Slide 38):** PCs, Intel x86, Symmetric Multiprocessors (SMP) on motherboard sockets.
-  - **5th Gen (2000s-Present) - Multicore & NVMe DMA (Slide 16 & 39):** 8-core silicon die with on-chip shared L3 cache and 7,000 MB/s direct DMA.
-- **Live "Simulate 100 KB Transfer" Benchmark:** Visually demonstrates the speedup across all 5 historical eras!
+### 🏎️ Head-to-Head Architectural Race: Programmed I/O vs. DMA
+- **Dual-Lane Live Benchmark:** Compares CPU busy-wait polling (`IN AL, DX` / `TEST AL, 0x08` / `MOV [ES:DI], AL`, 24 cycles/byte) directly against autonomous Intel 8237 DMA streaming (1 cycle/byte + 8-clock setup) across 16 KB, 64 KB, and 256 KB workloads.
+- **Real-Time Telemetry:** Tracks user app UI responsiveness (`0 FPS stutter` vs `60 FPS smooth`), total clock cycles saved, and the **$24.0\times$ throughput speedup**.
 
 ---
 
 ## 👥 Authors & Academic Submission
 
-* **Course:** Operating Systems (23CSE301) — Module 1: Computer System Architecture & OS Overview
+* **Institution:** **JAIN (Deemed-to-be University)** — Department of Computer Science & Engineering
+* **Course:** Operating Systems (`23CSE301`) — Module 1: Computer System Architecture & OS Overview
 * **Faculty Evaluator:** **Prof. Shivashish Gour**, Department of Computer Science & Engineering
 * **Project Team & Contributions:**
-* **Nikhil:** Topic 5 (DMA Controller Finite State Machine, 20-Cycle Logic Analyzer Oscilloscope, Memory Crossbar Turnstile Arbiter, Test Case 1)
-* **Sakshi:** Topic 6 (Multicore vs. Multiprocessor Architecture Engine, Thermal Die Scaling, Hardware Fault Injection, 5-Gen Historical Benchmark, Test Cases 2 & 3)
+  * **Nikhil (`25BTRBT026`):** DMA Controller Finite State Machine, Bus Arbitration (`HOLD`/`HLDA`), 24-Cycle Logic Analyzer, PIO vs DMA Race Benchmark, Silicon Core X-Ray
+  * **Sakshi (`25BTRC0045`):** Von Neumann Instruction Execution Cycle Engine, 31-Step Micro-Operation Stepper, Register Bank & RAM Matrix Telemetry
 

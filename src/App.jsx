@@ -3,6 +3,7 @@ import Navbar from './components/Navbar';
 import DmaSimulator from './components/DmaSimulator';
 import InstructionCycleLab from './components/InstructionCycleLab';
 import StartupBootScreen from './components/StartupBootScreen';
+import PioRaceModal from './components/PioRaceModal';
 
 const OPCODE_STREAM_LEFT = [
   '0x8000', 'DMA_BURST', 'HLDA=1', '0x4420', 'MOV AX,[BX]', '0x1000',
@@ -23,6 +24,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('dma');
   const [theme, setTheme] = useState('cyberpunk');
   const [showBootScreen, setShowBootScreen] = useState(true);
+  const [showPioRace, setShowPioRace] = useState(false);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -57,11 +59,17 @@ export default function App() {
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         onReboot={() => setShowBootScreen(true)}
+        onOpenPioRace={() => setShowPioRace(true)}
       />
       <main>
-        {activeTab === 'dma' && <DmaSimulator />}
+        {activeTab === 'dma' && <DmaSimulator onOpenPioRace={() => setShowPioRace(true)} />}
         {activeTab === 'instruction' && <InstructionCycleLab />}
       </main>
+
+      {/* HEAD-TO-HEAD BENCHMARK: PROGRAMMED I/O VS DMA MODAL */}
+      {showPioRace && (
+        <PioRaceModal onClose={() => setShowPioRace(false)} />
+      )}
       <footer style={{
         textAlign: 'center',
         padding: '1.25rem 2rem',

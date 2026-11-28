@@ -207,6 +207,15 @@ The **OS-ArchLab** software platform consists of two specialized interactive eng
 | | Execute | 3 | $\text{MAR} \leftarrow 700$, $\text{MDR} \leftarrow 4656$, $\mathbf{\text{RAM}[700] \leftarrow 4656}$ | `MEM_WRITE = 1` |
 | **103: HALT** | Terminate | 1 | Pipeline stops, Execution verified complete | All lines Idle |
 
+### Test Case 3: Head-to-Head Benchmark — Programmed I/O (PIO) vs. DMA (64 KB Workload)
+| Benchmark Parameter | Programmed I/O (CPU Polling) | DMA Controller (Intel 8237) |
+| :--- | :--- | :--- |
+| **Transfer Size** | 64 KB (65,536 Bytes) | 64 KB (65,536 Bytes) |
+| **Execution Cost per Byte** | 24 CPU Clock Cycles (`IN`/`TEST`/`MOV`/`LOOP`) | 1 Bus Clock Cycle (8-Cycle Setup Overhead) |
+| **Total CPU Cycles Consumed** | **1,572,864 Clocks** | **8 Setup Clocks** (+65,536 Bus Cycles) |
+| **CPU Availability for User Threads** | **0.0%** (CPU frozen in busy-wait) | **100.0%** (Free for user applications) |
+| **Transfer Speedup Factor** | Baseline ($1.0\times$) | **$24.0\times$ Faster** ($1,507,320$ Cycles Saved) |
+
 ---
 
 <h2 align="center">5. Software Engineering & Deployment Architecture</h2>

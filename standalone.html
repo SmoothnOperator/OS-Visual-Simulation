@@ -4413,6 +4413,9 @@ body.cinema-mode-active main {
         <button class="tab-btn" id="tabBtnInstruction" onclick="navigateTab('instruction')">
           <span>🔄</span> Instruction Cycle
         </button>
+        <button class="tab-btn" id="tabBtnPioRace" onclick="openPioRaceModal()" style="border: 1px solid rgba(245, 158, 11, 0.45); color: #fbbf24;" title="Launch Live Architectural Benchmark: Programmed I/O vs DMA">
+          <span>🏎️</span> PIO vs DMA Race
+        </button>
       </nav>
 
       <!-- FEATURE 4: FULLSCREEN PRESENTATION / CINEMA MODE TOGGLE -->
@@ -4425,7 +4428,8 @@ body.cinema-mode-active main {
     <div id="cinemaFloatingHud" class="cinema-floating-hud" style="display: none;">
       <span class="cinema-pill-tag">⛶ CINEMA VIEW</span>
       <button class="tab-btn" style="padding: 0.25rem 0.65rem; font-size: 0.72rem; border-radius: 9999px;" onclick="navigateTab('dma')">DMA</button>
-      <button class="tab-btn" style="padding: 0.25rem 0.65rem; font-size: 0.72rem; border-radius: 9999px;" onclick="navigateTab('memory')">MEMORY & CACHE</button>
+      <button class="tab-btn" style="padding: 0.25rem 0.65rem; font-size: 0.72rem; border-radius: 9999px;" onclick="navigateTab('instruction')">INSTRUCTION CYCLE</button>
+      <button class="tab-btn" style="padding: 0.25rem 0.65rem; font-size: 0.72rem; border-radius: 9999px; color: #fbbf24;" onclick="openPioRaceModal()">🏎️ PIO VS DMA</button>
 
       <button class="cinema-exit-btn" onclick="toggleCinemaMode()" title="Exit Cinema Mode (ESC)">✕ EXIT</button>
     </div>
@@ -4459,6 +4463,7 @@ body.cinema-mode-active main {
           <button id="btnPlayPause" class="btn btn-primary" onclick="toggleExecution()">▶ Start Transfer</button>
           <button class="btn btn-secondary" onclick="stepClockCycle()">⏭ Step Cycle</button>
           <button class="btn btn-secondary" onclick="resetSimulation()">↺ Reset</button>
+          <button class="btn btn-secondary" onclick="openPioRaceModal()" style="border-color: #f59e0b; color: #fbbf24; background: rgba(245, 158, 11, 0.12); font-weight: 800;" title="Launch Live Architectural Benchmark: Programmed I/O vs DMA">🏎️ PIO vs DMA Race</button>
         </div>
 
         <div class="control-cluster">
@@ -6945,6 +6950,355 @@ body.cinema-mode-active main {
       </div>
     </div>
   </div>
+
+  <!-- FEATURE 7: HEAD-TO-HEAD ARCHITECTURAL RACE (PROGRAMMED I/O VS DMA) -->
+  <div id="pioRaceModal" class="cpu-xray-modal-backdrop" style="display: none;" onclick="closePioRaceModal()">
+    <div class="cpu-xray-dialog" style="max-width: 980px; width: 95%;" onclick="event.stopPropagation()">
+      <div class="xray-header" style="border-bottom-color: #f59e0b;">
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <span style="font-size: 1.75rem;">🏎️</span>
+          <div>
+            <div style="font-size: 1.15rem; font-weight: 800; color: #ffffff; letter-spacing: -0.01em;">
+              Head-to-Head Architectural Race: Programmed I/O vs. DMA
+            </div>
+            <div style="font-size: 0.76rem; color: var(--text-muted);">
+              Empirical Hardware Benchmark: Measuring CPU Starvation, Latency, and Throughput
+            </div>
+          </div>
+        </div>
+        <button class="xray-close-btn" onclick="closePioRaceModal()" title="Close Race Benchmark (ESC)">✕ CLOSE</button>
+      </div>
+
+      <!-- WORKLOAD CONFIGURATION STRIP -->
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; padding: 0.75rem 1rem; background: rgba(0, 0, 0, 0.4); border: 1px solid var(--border-subtle); border-radius: 8px; margin: 0.75rem 0 1rem 0;">
+        <div style="display: flex; align-items: center; gap: 0.55rem;">
+          <span style="font-size: 0.8rem; font-weight: 800; color: var(--accent-cyan);">WORKLOAD:</span>
+          <button id="btnRaceWl16" onclick="setPioRaceWorkload(16)" style="padding: 0.3rem 0.75rem; font-size: 0.75rem; font-weight: 800; border-radius: 4px; border: 1px solid var(--border-subtle); background: rgba(255, 255, 255, 0.04); color: var(--text-muted); cursor: pointer;">16 KB Block</button>
+          <button id="btnRaceWl64" onclick="setPioRaceWorkload(64)" style="padding: 0.3rem 0.75rem; font-size: 0.75rem; font-weight: 800; border-radius: 4px; border: 1px solid var(--accent-cyan); background: rgba(0, 210, 255, 0.2); color: #ffffff; cursor: pointer;">64 KB Block</button>
+          <button id="btnRaceWl256" onclick="setPioRaceWorkload(256)" style="padding: 0.3rem 0.75rem; font-size: 0.75rem; font-weight: 800; border-radius: 4px; border: 1px solid var(--border-subtle); background: rgba(255, 255, 255, 0.04); color: var(--text-muted); cursor: pointer;">256 KB Block</button>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <button id="btnStartPioRace" class="btn btn-primary" style="padding: 0.45rem 1.15rem; font-size: 0.8rem; font-weight: 800; background: linear-gradient(135deg, #f59e0b, #d97706);" onclick="startPioRace()">▶ START BENCHMARK RACE</button>
+          <button class="btn btn-secondary" style="padding: 0.45rem 0.85rem; font-size: 0.78rem;" onclick="instantPioRace()">⏩ Instant</button>
+          <button class="btn btn-secondary" style="padding: 0.45rem 0.75rem; font-size: 0.78rem;" onclick="resetPioRace()" title="Reset Race">↺</button>
+        </div>
+      </div>
+
+      <!-- SIDE-BY-SIDE LANES GRID -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+        <!-- LANE A: PROGRAMMED I/O -->
+        <div style="background: rgba(244, 63, 94, 0.05); border: 1px solid rgba(244, 63, 94, 0.35); border-radius: 8px; padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 0.92rem; font-weight: 900; color: #f43f5e;">LANE A: Programmed I/O (CPU Polling)</span>
+            <span id="racePioBadge" class="badge-status badge-red" style="font-size: 0.65rem;">READY</span>
+          </div>
+
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.74rem; margin-bottom: 0.25rem; font-family: var(--font-mono);">
+              <span id="racePioBytes" style="color: var(--text-muted);">Progress (0 / 65,536 B):</span>
+              <span id="racePioPct" style="color: #f43f5e; font-weight: 800;">0.0%</span>
+            </div>
+            <div class="progress-bar-track" style="height: 8px;">
+              <div id="racePioBar" class="progress-bar-fill" style="width: 0%; background: #f43f5e; transition: width 0.05s linear;"></div>
+            </div>
+          </div>
+
+          <div style="background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 6px; padding: 0.5rem 0.75rem; font-family: var(--font-mono); font-size: 0.72rem;">
+            <div style="color: var(--text-muted); font-size: 0.62rem; text-transform: uppercase; margin-bottom: 0.2rem;">Active CPU Micro-Op Loop (24 Clocks/Byte):</div>
+            <div id="racePioOpcode" style="color: #fca5a5; font-weight: 800;">POLL_LOOP: IN AL, [PORT] -> MOV [DI], AL</div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; font-size: 0.75rem;">
+            <div style="background: rgba(0, 0, 0, 0.4); padding: 0.5rem; border-radius: 4px; border: 1px solid var(--border-subtle);">
+              <div style="color: var(--text-muted); font-size: 0.64rem;">CPU Active for User Code:</div>
+              <div id="racePioUserCpu" style="font-size: 1.1rem; font-weight: 900; color: #f43f5e;">100%</div>
+              <div style="color: #fca5a5; font-size: 0.62rem;">CPU frozen in polling loop</div>
+            </div>
+
+            <div style="background: rgba(0, 0, 0, 0.4); padding: 0.5rem; border-radius: 4px; border: 1px solid var(--border-subtle);">
+              <div style="color: var(--text-muted); font-size: 0.64rem;">User App UI Framerate:</div>
+              <div id="racePioFps" style="font-size: 1.1rem; font-weight: 900; color: #10b981;">60 FPS</div>
+              <div id="racePioFpsSub" style="color: var(--text-muted); font-size: 0.62rem;">Normal responsive state</div>
+            </div>
+          </div>
+
+          <div style="font-size: 0.72rem; color: var(--text-muted); display: flex; justify-content: space-between; font-family: var(--font-mono);">
+            <span>CPU Cycles Spent:</span>
+            <span id="racePioCycles" style="color: #f43f5e; font-weight: 800;">0 Clocks</span>
+          </div>
+        </div>
+
+        <!-- LANE B: DMA CONTROLLER -->
+        <div style="background: rgba(0, 210, 255, 0.05); border: 1px solid rgba(0, 210, 255, 0.35); border-radius: 8px; padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 0.92rem; font-weight: 900; color: var(--accent-cyan);">LANE B: DMA Controller (Intel 8237)</span>
+            <span id="raceDmaBadge" class="badge-status badge-blue" style="font-size: 0.65rem;">READY</span>
+          </div>
+
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.74rem; margin-bottom: 0.25rem; font-family: var(--font-mono);">
+              <span id="raceDmaBytes" style="color: var(--text-muted);">Progress (0 / 65,536 B):</span>
+              <span id="raceDmaPct" style="color: var(--accent-cyan); font-weight: 800;">0.0%</span>
+            </div>
+            <div class="progress-bar-track" style="height: 8px;">
+              <div id="raceDmaBar" class="progress-bar-fill" style="width: 0%; background: var(--accent-cyan); transition: width 0.05s linear;"></div>
+            </div>
+          </div>
+
+          <div style="background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(0, 210, 255, 0.25); border-radius: 6px; padding: 0.5rem 0.75rem; font-family: var(--font-mono); font-size: 0.72rem;">
+            <div style="color: var(--text-muted); font-size: 0.62rem; text-transform: uppercase; margin-bottom: 0.2rem;">Hardware Bus Action (1 Clock/Byte Direct Stream):</div>
+            <div id="raceDmaAction" style="color: #67e8f9; font-weight: 800;">Coprocessor ready for autonomous block transfer</div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; font-size: 0.75rem;">
+            <div style="background: rgba(0, 0, 0, 0.4); padding: 0.5rem; border-radius: 4px; border: 1px solid var(--border-subtle);">
+              <div style="color: var(--text-muted); font-size: 0.64rem;">CPU Active for User Code:</div>
+              <div style="font-size: 1.1rem; font-weight: 900; color: #10b981;">100%</div>
+              <div style="color: #6ee7b7; font-size: 0.62rem;">Free to execute user threads</div>
+            </div>
+
+            <div style="background: rgba(0, 0, 0, 0.4); padding: 0.5rem; border-radius: 4px; border: 1px solid var(--border-subtle);">
+              <div style="color: var(--text-muted); font-size: 0.64rem;">User App UI Framerate:</div>
+              <div style="font-size: 1.1rem; font-weight: 900; color: #10b981;">60 FPS</div>
+              <div style="color: #6ee7b7; font-size: 0.62rem;">Silky smooth / zero stutter</div>
+            </div>
+          </div>
+
+          <div style="font-size: 0.72rem; color: var(--text-muted); display: flex; justify-content: space-between; font-family: var(--font-mono);">
+            <span>CPU Setup Overhead:</span>
+            <span style="color: var(--accent-cyan); font-weight: 800;">8 Clocks Only</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMPARATIVE SCORECARD -->
+      <div style="background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 8px; padding: 0.85rem 1rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+          <span style="font-size: 0.82rem; font-weight: 800; color: #fbbf24;">🏆 Empirical Hardware Outcome: Why Modern OS Demands DMA</span>
+          <span id="raceSpeedupBadge" class="badge-status badge-amber" style="font-size: 0.68rem;">24.0x SPEEDUP FACTOR</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 0.6rem;">
+          <div style="background: rgba(255, 255, 255, 0.03); padding: 0.45rem 0.65rem; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.05);">
+            <div style="font-size: 0.64rem; color: var(--text-muted);">I/O Transfer Throughput:</div>
+            <div id="raceSpeedupStat" style="font-size: 1.05rem; font-weight: 900; color: var(--accent-cyan);">24.0x Faster</div>
+            <div style="font-size: 0.62rem; color: var(--text-muted);">Hardware streaming vs polling</div>
+          </div>
+
+          <div style="background: rgba(255, 255, 255, 0.03); padding: 0.45rem 0.65rem; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.05);">
+            <div style="font-size: 0.64rem; color: var(--text-muted);">CPU Cycles Saved:</div>
+            <div id="raceCyclesSaved" style="font-size: 1.05rem; font-weight: 900; color: #10b981;">0</div>
+            <div style="font-size: 0.62rem; color: var(--text-muted);">Available for user applications</div>
+          </div>
+
+          <div style="background: rgba(255, 255, 255, 0.03); padding: 0.45rem 0.65rem; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.05);">
+            <div style="font-size: 0.64rem; color: var(--text-muted);">CPU Availability:</div>
+            <div style="font-size: 1.05rem; font-weight: 900; color: #10b981;">+95.8% Gain</div>
+            <div style="font-size: 0.62rem; color: var(--text-muted);">Zero polling starvation</div>
+          </div>
+        </div>
+
+        <div style="font-size: 0.72rem; color: var(--text-secondary); line-height: 1.4; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 0.5rem;">
+          <strong>Faculty Viva Insight:</strong> Programmed I/O forces the CPU to spend 24 clock cycles per byte checking hardware status bits (<code>IN AL, DX</code> / <code>TEST AL, 0x08</code>), completely starving user threads. The Intel 8237 DMA coprocessor accepts a single 8-cycle setup command, transfers the entire block autonomously via bus grant (<code>HLDA=1</code>), and notifies the OS kernel via a hardware interrupt (<code>IRQ</code>) when complete.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // FEATURE 7: HEAD-TO-HEAD ARCHITECTURAL RACE (PIO VS DMA) ENGINE
+    // =========================================================================
+    const RACE_PIO_OPCODES = [
+      'IN AL, [0x01F7]      ; Poll Disk Status Port',
+      'TEST AL, 0x08        ; Check Data Request (DRQ) Bit',
+      'JZ 0x0400            ; Busy-wait: Jump if Not Ready',
+      'IN AL, [0x01F0]      ; Read 1 Byte from Data Port into Register AL',
+      'MOV [ES:DI], AL      ; Write Byte from AL into RAM Destination',
+      'INC DI               ; Increment RAM Destination Pointer',
+      'DEC CX               ; Decrement Byte Counter',
+      'JNZ 0x0400           ; Loop until all bytes transferred'
+    ];
+    let raceWorkloadKb = 64;
+    let raceTimer = null;
+    let racePioPct = 0;
+    let raceDmaPct = 0;
+    let raceOpIdx = 0;
+
+    function openPioRaceModal() {
+      const m = document.getElementById('pioRaceModal');
+      if (m) m.style.display = 'flex';
+      renderPioRaceUI();
+    }
+
+    function closePioRaceModal() {
+      const m = document.getElementById('pioRaceModal');
+      if (m) m.style.display = 'none';
+      if (raceTimer) {
+        clearInterval(raceTimer);
+        raceTimer = null;
+      }
+      const btn = document.getElementById('btnStartPioRace');
+      if (btn) {
+        btn.disabled = false;
+        btn.innerText = '▶ START BENCHMARK RACE';
+      }
+    }
+
+    function setPioRaceWorkload(kb) {
+      if (raceTimer) return;
+      raceWorkloadKb = kb;
+      [16, 64, 256].forEach(val => {
+        const b = document.getElementById('btnRaceWl' + val);
+        if (!b) return;
+        if (val === kb) {
+          b.style.border = '1px solid var(--accent-cyan)';
+          b.style.background = 'rgba(0, 210, 255, 0.2)';
+          b.style.color = '#ffffff';
+        } else {
+          b.style.border = '1px solid var(--border-subtle)';
+          b.style.background = 'rgba(255, 255, 255, 0.04)';
+          b.style.color = 'var(--text-muted)';
+        }
+      });
+      resetPioRace();
+    }
+
+    function resetPioRace() {
+      if (raceTimer) {
+        clearInterval(raceTimer);
+        raceTimer = null;
+      }
+      racePioPct = 0;
+      raceDmaPct = 0;
+      raceOpIdx = 0;
+      const btn = document.getElementById('btnStartPioRace');
+      if (btn) {
+        btn.disabled = false;
+        btn.innerText = '▶ START BENCHMARK RACE';
+      }
+      renderPioRaceUI();
+    }
+
+    function startPioRace() {
+      resetPioRace();
+      const btn = document.getElementById('btnStartPioRace');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = '🏁 RACE IN PROGRESS...';
+      }
+      raceTimer = setInterval(() => {
+        raceDmaPct = Math.min(100, raceDmaPct + 4.2);
+        racePioPct = Math.min(100, racePioPct + 0.48);
+        raceOpIdx = (raceOpIdx + 1) % RACE_PIO_OPCODES.length;
+        renderPioRaceUI();
+
+        if (racePioPct >= 100) {
+          clearInterval(raceTimer);
+          raceTimer = null;
+          if (btn) {
+            btn.disabled = false;
+            btn.innerText = '▶ START BENCHMARK RACE';
+          }
+        }
+      }, 50);
+    }
+
+    function instantPioRace() {
+      if (raceTimer) {
+        clearInterval(raceTimer);
+        raceTimer = null;
+      }
+      raceDmaPct = 100;
+      racePioPct = 100;
+      const btn = document.getElementById('btnStartPioRace');
+      if (btn) {
+        btn.disabled = false;
+        btn.innerText = '▶ START BENCHMARK RACE';
+      }
+      renderPioRaceUI();
+    }
+
+    function renderPioRaceUI() {
+      const totalBytes = raceWorkloadKb * 1024;
+      const totalPioCycles = totalBytes * 24;
+      const totalDmaCycles = totalBytes * 1 + 8;
+      const speedup = (totalPioCycles / totalDmaCycles).toFixed(1);
+
+      const pioCycles = Math.round((racePioPct / 100) * totalPioCycles);
+      const dmaCycles = Math.round((raceDmaPct / 100) * totalDmaCycles);
+      const pioBytes = Math.round((racePioPct / 100) * totalBytes);
+      const dmaBytes = Math.round((raceDmaPct / 100) * totalBytes);
+
+      const isRacing = raceTimer !== null;
+
+      const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.innerText = txt; };
+
+      setTxt('racePioBytes', `Progress (${pioBytes.toLocaleString()} / ${totalBytes.toLocaleString()} B):`);
+      setTxt('racePioPct', `${racePioPct.toFixed(1)}%`);
+      const pioBar = document.getElementById('racePioBar');
+      if (pioBar) pioBar.style.width = `${racePioPct}%`;
+
+      setTxt('raceDmaBytes', `Progress (${dmaBytes.toLocaleString()} / ${totalBytes.toLocaleString()} B):`);
+      setTxt('raceDmaPct', `${raceDmaPct.toFixed(1)}%`);
+      const dmaBar = document.getElementById('raceDmaBar');
+      if (dmaBar) dmaBar.style.width = `${raceDmaPct}%`;
+
+      setTxt('racePioCycles', `${pioCycles.toLocaleString()} Clocks`);
+      setTxt('raceSpeedupBadge', `${speedup}x SPEEDUP FACTOR`);
+      setTxt('raceSpeedupStat', `${speedup}x Faster`);
+
+      const saved = raceDmaPct >= 100 ? (totalPioCycles - totalDmaCycles) : Math.max(0, pioCycles - dmaCycles);
+      setTxt('raceCyclesSaved', saved.toLocaleString());
+
+      const pioBadge = document.getElementById('racePioBadge');
+      if (pioBadge) {
+        if (isRacing && raceDmaPct >= 100 && racePioPct < 100) pioBadge.innerText = '⚠️ CPU 100% STARVED';
+        else if (isRacing) pioBadge.innerText = 'CPU BUSY-WAITING';
+        else if (racePioPct >= 100) pioBadge.innerText = 'COMPLETED';
+        else pioBadge.innerText = 'READY';
+      }
+
+      const dmaBadge = document.getElementById('raceDmaBadge');
+      if (dmaBadge) {
+        if (raceDmaPct >= 100) {
+          dmaBadge.className = 'badge-status badge-green';
+          dmaBadge.innerText = '🏆 WINNER (IRQ FIRED)';
+        } else if (isRacing) {
+          dmaBadge.className = 'badge-status badge-cyan';
+          dmaBadge.innerText = 'HARDWARE STREAMING';
+        } else {
+          dmaBadge.className = 'badge-status badge-blue';
+          dmaBadge.innerText = 'READY';
+        }
+      }
+
+      setTxt('racePioOpcode', isRacing ? RACE_PIO_OPCODES[raceOpIdx] : 'POLL_LOOP: IN AL, [PORT] -> MOV [DI], AL');
+      setTxt('raceDmaAction', raceDmaPct >= 100
+        ? 'Terminal Count Reached! IRQ fired to CPU; Buffer Ready in RAM'
+        : isRacing
+        ? 'HOLD/HLDA Bus Master: 64-bit Direct Memory Stream'
+        : 'Coprocessor ready for autonomous block transfer');
+
+      setTxt('racePioUserCpu', (isRacing || racePioPct >= 100) ? '0.0%' : '100%');
+      const fpsEl = document.getElementById('racePioFps');
+      if (fpsEl) {
+        fpsEl.innerText = isRacing ? `${Math.floor(Math.random() * 3)} FPS` : '60 FPS';
+        fpsEl.style.color = isRacing ? '#f43f5e' : '#10b981';
+      }
+      setTxt('racePioFpsSub', isRacing ? 'Frozen / UI Stutter' : 'Normal responsive state');
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const raceM = document.getElementById('pioRaceModal');
+        if (raceM && raceM.style.display !== 'none') closePioRaceModal();
+        const xrayM = document.getElementById('cpuXrayModal');
+        if (xrayM && xrayM.style.display !== 'none') closeCpuXray();
+      }
+    });
+  </script>
 
 </body>
 </html>
