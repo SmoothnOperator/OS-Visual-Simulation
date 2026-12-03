@@ -72,7 +72,6 @@ body {
     linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
   background-size: 100% 100%, 28px 28px, 28px 28px;
-  background-attachment: fixed;
   color: var(--text-primary);
   font-family: var(--font-main);
   font-size: 16px;
@@ -89,10 +88,9 @@ body {
   min-height: 100vh;
 }
 
-/* HEADER - Pure Black Bar */
+/* HEADER - Pure Black Bar (zero backdrop-filter lag) */
 header {
-  background: rgba(0, 0, 0, 0.95);
-  backdrop-filter: blur(16px);
+  background: rgba(0, 0, 0, 0.97);
   border-bottom: 1px solid var(--border-subtle);
   padding: 1rem 2.2rem;
   position: sticky;
@@ -1152,7 +1150,6 @@ main {
     linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
   background-size: 100% 100%, 28px 28px, 28px 28px;
-  background-attachment: fixed;
   color: var(--text-primary);
 }
 
@@ -1564,15 +1561,16 @@ main {
    HIGH-OCTANE HARDWARE & CYBERPUNK ANIMATIONS
    ===================================================================== */
 
-/* 1. CLOCK HEARTBEAT PULSE */
+/* 1. CLOCK HEARTBEAT PULSE (GPU COMPOSITED) */
 @keyframes clockHeartbeat {
-  0% { transform: scale(1); opacity: 0.9; }
-  50% { transform: scale(1.15); opacity: 1; filter: drop-shadow(0 0 10px var(--accent-cyan)); }
-  100% { transform: scale(1); opacity: 0.9; }
+  0%, 100% { transform: scale(1); opacity: 0.88; }
+  50% { transform: scale(1.08); opacity: 1; }
 }
 
 .anim-clock-pulse {
-  animation: clockHeartbeat 1s infinite ease-in-out;
+  display: inline-flex;
+  animation: clockHeartbeat 1.8s infinite ease-in-out;
+  will-change: transform, opacity;
 }
 
 /* 2. BUS DATA PACKET STREAM (Visible Neon Floating Packets) */
@@ -1731,8 +1729,8 @@ main {
 
 /* 9. LOGIC ANALYZER OSCILLOSCOPE SWEEPER */
 @keyframes oscilloscopeSweep {
-  0% { left: 0%; opacity: 0.8; }
-  100% { left: 100%; opacity: 0.8; }
+  0% { transform: translateX(0); opacity: 0.7; }
+  100% { transform: translateX(1000px); opacity: 0.7; }
 }
 
 .timeline-card {
@@ -1744,10 +1742,11 @@ main {
   position: absolute;
   top: 0;
   bottom: 0;
+  left: 0;
   width: 2px;
   background: linear-gradient(180deg, transparent, var(--accent-cyan), #ffffff, var(--accent-cyan), transparent);
-  box-shadow: 0 0 10px var(--accent-cyan), 0 0 20px var(--accent-cyan);
   animation: oscilloscopeSweep 4s infinite linear;
+  will-change: transform;
   pointer-events: none;
 }
 
@@ -1852,35 +1851,19 @@ main {
   animation: conduitDash 0.8s infinite linear;
 }
 
-/* 15. NEON HALO BREATHING FOR MASTER & STALLED NODES */
-@keyframes neonHaloBreathe {
-  0%, 100% {
-    box-shadow: 0 0 15px rgba(16, 185, 129, 0.3), inset 0 0 10px rgba(16, 185, 129, 0.08);
-    border-color: #10b981;
-  }
-  50% {
-    box-shadow: 0 0 35px rgba(16, 185, 129, 0.7), inset 0 0 20px rgba(16, 185, 129, 0.2);
-    border-color: #34d399;
-  }
+/* 15. CRISP STATIC HALO FOR MASTER & STALLED NODES (ZERO 60FPS REPAINT) */
+[data-theme="cyberpunk"] .hardware-node {
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 [data-theme="cyberpunk"] .hardware-node.node-master {
-  animation: neonHaloBreathe 1.5s infinite ease-in-out !important;
-}
-
-@keyframes stalledNodeBreathe {
-  0%, 100% {
-    box-shadow: 0 0 15px rgba(244, 63, 94, 0.35);
-    border-color: #f43f5e;
-  }
-  50% {
-    box-shadow: 0 0 35px rgba(244, 63, 94, 0.75);
-    border-color: #fb7185;
-  }
+  border-color: #10b981 !important;
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.32), inset 0 0 10px rgba(16, 185, 129, 0.08) !important;
 }
 
 [data-theme="cyberpunk"] .hardware-node.node-stalled {
-  animation: stalledNodeBreathe 1.2s infinite ease-in-out !important;
+  border-color: #f43f5e !important;
+  box-shadow: 0 0 18px rgba(244, 63, 94, 0.4) !important;
 }
 
 /* 16. STATIC CRISP CYBER GRID (NO VIEWPORT REPAINT LAG) */
@@ -2265,42 +2248,18 @@ main {
   position: relative;
 }
 
-@keyframes stagePulseNeon {
-  0%, 100% {
-    background: rgba(0, 82, 255, 0.2);
-    border-color: #0052ff;
-    box-shadow: 0 0 10px rgba(0, 82, 255, 0.5);
-    color: #7dd3fc;
-  }
-  50% {
-    background: rgba(0, 82, 255, 0.38);
-    border-color: #00d2ff;
-    box-shadow: 0 0 18px #0052ff;
-    color: #ffffff;
-  }
-}
-
 .pipeline-stage-box.stage-active {
-  animation: stagePulseNeon 0.8s infinite ease-in-out;
-}
-
-@keyframes pipelineFrozenStrobe {
-  0%, 100% {
-    background: rgba(255, 0, 85, 0.2);
-    border-color: #ff0055;
-    box-shadow: 0 0 8px rgba(255, 0, 85, 0.5);
-    color: #fda4af;
-  }
-  50% {
-    background: rgba(255, 0, 85, 0.4);
-    border-color: #ffffff;
-    box-shadow: 0 0 16px #ff0055;
-    color: #ffffff;
-  }
+  background: rgba(0, 82, 255, 0.3);
+  border-color: #00d2ff;
+  box-shadow: 0 0 12px rgba(0, 82, 255, 0.5);
+  color: #ffffff;
 }
 
 .pipeline-stage-box.stage-frozen {
-  animation: pipelineFrozenStrobe 0.6s infinite ease-in-out;
+  background: rgba(255, 0, 85, 0.28);
+  border-color: #ff0055;
+  box-shadow: 0 0 10px rgba(255, 0, 85, 0.45);
+  color: #fda4af;
 }
 
 /* 31. FEATURE 3: MATRIX HEX DECRYPTION & EXPANDING SHOCKWAVE */
@@ -2547,6 +2506,10 @@ main {
   display: block;
   animation: waveScrollStream 1.6s infinite linear;
   will-change: transform;
+}
+
+.wave-stream-svg.paused {
+  animation-play-state: paused !important;
 }
 
 /* 36. FEATURE 2: OPTIC FIBER COMET RIBBONS */
@@ -2800,17 +2763,18 @@ main {
 }
 
 @keyframes fftBarBounce {
-  0%, 100% { height: 4px; }
-  50% { height: 18px; }
+  0%, 100% { transform: scaleY(0.25); }
+  50% { transform: scaleY(1); }
 }
 
 .fft-bar {
   width: 2.5px;
-  min-height: 3px;
+  height: 18px;
+  transform-origin: bottom;
   background: linear-gradient(180deg, #00d2ff, #0052ff);
   border-radius: 1px 1px 0 0;
   animation: fftBarBounce 1.2s infinite ease-in-out;
-  will-change: height;
+  will-change: transform;
 }
 
 /* 43. FEATURE 3: INTERACTIVE 3D HOLOGRAPHIC PERSPECTIVE TILT */
@@ -2888,15 +2852,14 @@ main {
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
-  opacity: 0.22;
+  opacity: 0.16;
   font-family: var(--font-mono);
   font-size: 0.68rem;
   font-weight: 700;
   color: #0052ff;
   line-height: 1.7;
   user-select: none;
-  mask-image: linear-gradient(180deg, transparent 0%, black 15%, black 85%, transparent 100%);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 15%, black 85%, transparent 100%);
+  contain: strict;
 }
 
 .ambient-stream-gutter.left {
@@ -3445,18 +3408,19 @@ main {
 .fiber-pulse-bead {
   position: absolute;
   top: -1px;
+  left: 0;
   width: 24px;
   height: 10px;
   border-radius: 9999px;
-  filter: blur(1px);
   animation: fiberBeadFlow 1.6s infinite linear;
+  will-change: transform, opacity;
 }
 
 @keyframes fiberBeadFlow {
-  0% { left: -30px; opacity: 0; }
+  0% { transform: translateX(-30px); opacity: 0; }
   10% { opacity: 1; }
   90% { opacity: 1; }
-  100% { left: 100%; opacity: 0; }
+  100% { transform: translateX(480px); opacity: 0; }
 }
 
 .fiber-lane-readout {
@@ -3544,13 +3508,12 @@ main {
   position: fixed;
   inset: 0;
   z-index: 100000;
-  background: rgba(0, 0, 0, 0.85);
-  backdrop-filter: blur(8px);
+  background: rgba(2, 6, 18, 0.88);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
-  animation: fadeIn 0.2s ease;
+  animation: fadeIn 0.16s ease;
 }
 
 .cpu-xray-dialog {
@@ -4198,8 +4161,7 @@ body.cinema-mode-active main {
       position: fixed;
       inset: 0;
       z-index: 100000;
-      background: rgba(0, 0, 0, 0.85);
-      backdrop-filter: blur(8px);
+      background: rgba(2, 6, 18, 0.88);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -5278,6 +5240,7 @@ body.cinema-mode-active main {
 
     function startSimulation() {
       if (transferredBytes >= blockSize) resetSimulation();
+      if (intervalTimer) clearInterval(intervalTimer);
       isRunning = true;
       document.getElementById('btnPlayPause').innerText = '⏸ Pause Transfer';
       document.getElementById('btnPlayPause').classList.remove('btn-primary');
@@ -5336,12 +5299,7 @@ body.cinema-mode-active main {
       setupRamGrid();
       refreshMetrics();
       updateHardwareGauges();
-      renderStandaloneCacheTable(0);
-      updateStandaloneAddressDecoders();
       drawGantt();
-      updateHardwareGauges();
-      renderStandaloneCacheTable(0);
-      updateStandaloneAddressDecoders();
     }
 
     function stepClockCycle() {
@@ -5487,8 +5445,6 @@ body.cinema-mode-active main {
       refreshMetrics();
       drawGantt();
       updateHardwareGauges();
-      renderStandaloneCacheTable(0);
-      updateStandaloneAddressDecoders();
 
       if (transferredBytes >= blockSize) {
         finalizeTransfer();
@@ -5539,84 +5495,117 @@ body.cinema-mode-active main {
       }
     }
 
-    function drawGantt() {
+    let ganttCache = null;
+
+    function ensureGanttDom() {
       const clockG = document.getElementById('rowClockGantt');
       const waveG = document.getElementById('rowWaveGantt');
       const cpuG = document.getElementById('rowCpuGantt');
       const busG = document.getElementById('rowBusGantt');
       const dmaG = document.getElementById('rowDmaGantt');
+      if (!clockG || !waveG || !cpuG || !busG || !dmaG) return null;
 
-      if (clockG) clockG.innerHTML = '';
-      if (waveG) waveG.innerHTML = '';
-      if (cpuG) cpuG.innerHTML = '';
-      if (busG) busG.innerHTML = '';
-      if (dmaG) dmaG.innerHTML = '';
+      if (ganttCache && ganttCache.clockG === clockG && clockG.children.length === 24) {
+        return ganttCache;
+      }
+
+      clockG.textContent = '';
+      waveG.textContent = '';
+      cpuG.textContent = '';
+      busG.textContent = '';
+      dmaG.textContent = '';
+
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const slots = [];
+      for (let i = 0; i < 24; i++) {
+        const clkSlot = document.createElement('div');
+        clkSlot.className = 'gantt-clock-slot';
+        const clkLabel = document.createElement('span');
+        clkLabel.className = 'clock-t-label';
+        clkLabel.textContent = `T${i + 1}`;
+        const caret = document.createElement('div');
+        caret.className = 'clock-active-caret';
+        caret.textContent = '▼';
+        caret.style.display = 'none';
+        clkSlot.appendChild(clkLabel);
+        clkSlot.appendChild(caret);
+        clockG.appendChild(clkSlot);
+
+        const waveCell = document.createElement('div');
+        waveCell.className = 'gantt-wave-cell';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('viewBox', '0 0 32 14');
+        svg.setAttribute('class', 'gantt-clock-pulse-svg');
+        const path = document.createElementNS(svgNS, 'path');
+        path.setAttribute('d', 'M0 12 L8 12 L8 2 L24 2 L24 12 L32 12');
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', 'rgba(255, 255, 255, 0.15)');
+        path.setAttribute('stroke-width', '1.5');
+        svg.appendChild(path);
+        waveCell.appendChild(svg);
+        waveG.appendChild(waveCell);
+
+        const cSlot = document.createElement('div');
+        cSlot.className = 'gantt-slot slot-idle-gray';
+        cSlot.textContent = '·';
+        cpuG.appendChild(cSlot);
+
+        const bSlot = document.createElement('div');
+        bSlot.className = 'gantt-slot slot-idle-gray';
+        bSlot.textContent = '·';
+        busG.appendChild(bSlot);
+
+        const dSlot = document.createElement('div');
+        dSlot.className = 'gantt-slot slot-idle-gray';
+        dSlot.textContent = '·';
+        dmaG.appendChild(dSlot);
+
+        slots.push({ clkSlot, clkLabel, caret, wavePath: path, cSlot, bSlot, dSlot });
+      }
+
+      ganttCache = { clockG, slots };
+      return ganttCache;
+    }
+
+    function drawGantt() {
+      const cache = ensureGanttDom();
+      if (!cache) return;
 
       for (let i = 0; i < 24; i++) {
+        const slot = cache.slots[i];
         const item = ganttRecords[i];
         const isCurrent = i === ganttRecords.length - 1 && isRunning;
 
-        // 1. Clock T-state row
-        if (clockG) {
-          const clkSlot = document.createElement('div');
-          clkSlot.className = `gantt-clock-slot ${isCurrent ? 'active-clock-head' : ''} ${item ? 'slot-recorded' : ''}`;
-          clkSlot.innerHTML = `<span class="clock-t-label">${item ? `T${item.cycle}` : `T${i + 1}`}</span>${isCurrent ? '<div class="clock-active-caret">▼</div>' : ''}`;
-          clockG.appendChild(clkSlot);
-        }
+        slot.clkSlot.className = `gantt-clock-slot ${isCurrent ? 'active-clock-head' : ''} ${item ? 'slot-recorded' : ''}`;
+        slot.clkLabel.textContent = item ? `T${item.cycle}` : `T${i + 1}`;
+        slot.caret.style.display = isCurrent ? 'block' : 'none';
 
-        // 2. Square wave row
-        if (waveG) {
-          const waveCell = document.createElement('div');
-          waveCell.className = 'gantt-wave-cell';
-          const strokeCol = i < ganttRecords.length ? '#00d2ff' : 'rgba(255, 255, 255, 0.15)';
-          waveCell.innerHTML = `
-            <svg viewBox="0 0 32 14" class="gantt-clock-pulse-svg">
-              <path d="M0 12 L8 12 L8 2 L24 2 L24 12 L32 12" fill="none" stroke="${strokeCol}" stroke-width="1.5" />
-            </svg>
-          `;
-          waveG.appendChild(waveCell);
-        }
+        slot.wavePath.setAttribute('stroke', i < ganttRecords.length ? '#00d2ff' : 'rgba(255, 255, 255, 0.15)');
 
-        // 3. CPU Status
-        if (cpuG) {
-          const cSlot = document.createElement('div');
-          if (item) {
-            cSlot.className = `gantt-slot ${item.cpu === 'work' ? 'slot-cpu-running' : 'slot-cpu-stalled'} ${isCurrent ? 'active-col-indicator' : ''}`;
-            cSlot.innerText = item.cpu === 'work' ? '⚡ EXEC' : '⛔ STALL';
-            cSlot.title = item.cpu === 'work' ? 'CPU Active: Executing ALU/Fetch' : 'CPU Stalled: Bus locked by DMA';
-          } else {
-            cSlot.className = 'gantt-slot slot-idle-gray';
-            cSlot.innerText = '·';
-          }
-          cpuG.appendChild(cSlot);
-        }
+        if (item) {
+          slot.cSlot.className = `gantt-slot ${item.cpu === 'work' ? 'slot-cpu-running' : 'slot-cpu-stalled'} ${isCurrent ? 'active-col-indicator' : ''}`;
+          slot.cSlot.textContent = item.cpu === 'work' ? '⚡ EXEC' : '⛔ STALL';
+          slot.cSlot.title = item.cpu === 'work' ? 'CPU Active: Executing ALU/Fetch' : 'CPU Stalled: Bus locked by DMA';
 
-        // 4. Bus Mastership
-        if (busG) {
-          const bSlot = document.createElement('div');
-          if (item) {
-            bSlot.className = `gantt-slot ${item.bus.includes('DMA') ? 'slot-dma-transfer' : 'slot-cpu-running'} ${isCurrent ? 'active-col-indicator' : ''}`;
-            bSlot.innerText = item.bus.includes('DMA') ? 'DMA' : 'CPU';
-            bSlot.title = `Bus Master: ${item.bus}`;
-          } else {
-            bSlot.className = 'gantt-slot slot-idle-gray';
-            bSlot.innerText = '·';
-          }
-          busG.appendChild(bSlot);
-        }
+          slot.bSlot.className = `gantt-slot ${item.bus.includes('DMA') ? 'slot-dma-transfer' : 'slot-cpu-running'} ${isCurrent ? 'active-col-indicator' : ''}`;
+          slot.bSlot.textContent = item.bus.includes('DMA') ? 'DMA' : 'CPU';
+          slot.bSlot.title = `Bus Master: ${item.bus}`;
 
-        // 5. DMA Controller
-        if (dmaG) {
-          const dSlot = document.createElement('div');
-          if (item) {
-            dSlot.className = `gantt-slot ${item.dma === 'transfer' ? 'slot-dma-transfer' : 'slot-idle-gray'} ${isCurrent ? 'active-col-indicator' : ''}`;
-            dSlot.innerText = item.dma === 'transfer' ? '📡 TX' : 'IDLE';
-            dSlot.title = item.dma === 'transfer' ? 'DMA Transferring Byte to DRAM' : 'DMA Idle / Relinquished';
-          } else {
-            dSlot.className = 'gantt-slot slot-idle-gray';
-            dSlot.innerText = '·';
-          }
-          dmaG.appendChild(dSlot);
+          slot.dSlot.className = `gantt-slot ${item.dma === 'transfer' ? 'slot-dma-transfer' : 'slot-idle-gray'} ${isCurrent ? 'active-col-indicator' : ''}`;
+          slot.dSlot.textContent = item.dma === 'transfer' ? '📡 TX' : 'IDLE';
+          slot.dSlot.title = item.dma === 'transfer' ? 'DMA Transferring Byte to DRAM' : 'DMA Idle / Relinquished';
+        } else {
+          slot.cSlot.className = 'gantt-slot slot-idle-gray';
+          slot.cSlot.textContent = '·';
+          slot.cSlot.title = '';
+
+          slot.bSlot.className = 'gantt-slot slot-idle-gray';
+          slot.bSlot.textContent = '·';
+          slot.bSlot.title = '';
+
+          slot.dSlot.className = 'gantt-slot slot-idle-gray';
+          slot.dSlot.textContent = '·';
+          slot.dSlot.title = '';
         }
       }
 
@@ -5867,6 +5856,7 @@ body.cinema-mode-active main {
 
     function updateStandaloneAddressDecoders() {
       const input = document.getElementById('inputMemoryAddress');
+      if (!input) return;
       const parsed = parseStandaloneAddress(input.value);
       const tagEl = document.getElementById('valTagHex');
       const idxEl = document.getElementById('valIndexLine');
@@ -6281,8 +6271,6 @@ body.cinema-mode-active main {
       setupRamGrid();
       drawGantt();
       updateHardwareGauges();
-      renderStandaloneCacheTable(0);
-      updateStandaloneAddressDecoders();
     }
 
     if (document.readyState === 'loading') {
@@ -6477,8 +6465,6 @@ body.cinema-mode-active main {
         else card.classList.remove('gauge-card-stressed');
       }
       updateHardwareGauges();
-      renderStandaloneCacheTable(0);
-      updateStandaloneAddressDecoders();
     }
 
     function cyclePcieGen() {
@@ -6499,8 +6485,6 @@ body.cinema-mode-active main {
         intervalTimer = setInterval(stepClockCycle, clockDelay);
       }
       updateHardwareGauges();
-      renderStandaloneCacheTable(0);
-      updateStandaloneAddressDecoders();
     }
 
     function cycleClockFreq() {
@@ -6521,8 +6505,6 @@ body.cinema-mode-active main {
         intervalTimer = setInterval(stepClockCycle, clockDelay);
       }
       updateHardwareGauges();
-      renderStandaloneCacheTable(0);
-      updateStandaloneAddressDecoders();
     }
 
     function updateHardwareGauges() {
