@@ -216,6 +216,14 @@ The **OS-ArchLab** software platform consists of two specialized interactive eng
 | **CPU Availability for User Threads** | **0.0%** (CPU frozen in busy-wait) | **100.0%** (Free for user applications) |
 | **Transfer Speedup Factor** | Baseline ($1.0\times$) | **$24.0\times$ Faster** ($1,507,320$ Cycles Saved) |
 
+### Test Case 4: Hardware Interrupt (`IRQ 14`) & Kernel ISR Context-Switch Trace
+| Stage | Privilege Level | Hardware / Kernel Event | Stack & Scheduler Impact |
+| :--- | :--- | :--- | :--- |
+| **1–2** | User (Ring 3) | DMA reaches Terminal Count (`TC=0`), drops `HOLD=0`, raises `IRQ 14`; 8259 PIC sets `ISR[14]=1` and asserts `INTR=1` | Waiting process remains `BLOCKED` |
+| **3–4** | Ring 3 $\rightarrow$ Ring 0 | CPU checks `IF=1`, pulses `INTA`, latches vector `0x2E`, pushes `EFLAGS`, `CS`, `EIP` onto Kernel Stack (`0x7FF4`), clears `IF=0` | Kernel Stack grows by 12 bytes (`SS:ESP = 0x7FF4`) |
+| **5–7** | Kernel (Ring 0) | Indexes `IDT[0x2E]` to `nvme_dma_isr`, marks RAM `0x8000+` valid, wakes `PID=42`, sends `EOI (0x20)` to port `0x20` | `PID=42` transitions `BLOCKED` $\rightarrow$ `READY` |
+| **8** | User (Ring 3) | `IRET` pops `EIP (0x0444)`, `CS (0x001B)`, and `EFLAGS (IF=1)` | Stack restored (`ESP = 0x8000`); user thread resumes |
+
 ---
 
 <h2 align="center">5. Software Engineering & Deployment Architecture</h2>
@@ -230,6 +238,8 @@ d:\code\os visual\
 │   │   ├── Navbar.jsx                  # Top navigation & theme toggling
 │   │   ├── DmaSimulator.jsx            # Module 1: DMA finite state machine & timing engine
 │   │   ├── InstructionCycleLab.jsx     # Module 2: Von Neumann 31-step micro-op lab
+│   │   ├── PioRaceModal.jsx            # Head-to-Head Programmed I/O vs DMA race benchmark
+│   │   ├── IrqContextModal.jsx         # Hardware completion IRQ 14 & kernel ISR context switch
 │   │   ├── CpuXrayModal.jsx            # Popover silicon core ALU & register inspector
 │   │   ├── HardwareGaugesCluster.jsx   # Interactive circular HUD gauges
 │   │   └── StartupBootScreen.jsx       # Cybernetic POST boot animation

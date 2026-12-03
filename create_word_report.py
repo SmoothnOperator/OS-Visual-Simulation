@@ -344,6 +344,24 @@ for r_idx, row_vals in enumerate(pio_rows):
     for c_idx, val in enumerate(row_vals):
         format_cell(pio_t.cell(r_idx + 1, c_idx), val, bold=(c_idx == 0))
 
+add_heading_2("4.4 Test Case 4: Hardware Interrupt (IRQ 14) & Kernel ISR Context-Switch Trace")
+irq_t = doc.add_table(rows=5, cols=4)
+irq_t.style = 'Table Grid'
+irq_t.alignment = WD_TABLE_ALIGNMENT.CENTER
+irq_cols = ["Phase", "Privilege Level", "Hardware & Kernel Event", "Stack & OS Scheduler Impact"]
+for i, h in enumerate(irq_cols):
+    format_cell(irq_t.cell(0, i), h, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, is_header=True)
+
+irq_rows = [
+    ("1–2", "User (Ring 3)", "DMA reaches TC=0, drops HOLD=0, asserts IRQ 14; 8259 PIC sets ISR[14]=1 and INTR=1", "Waiting process remains BLOCKED"),
+    ("3–4", "Ring 3 -> Ring 0", "CPU checks IF=1, pulses INTA, reads vector 0x2E, pushes EFLAGS/CS/EIP onto Kernel Stack", "Kernel Stack ESP moves to 0x7FF4; IF=0"),
+    ("5–7", "Kernel (Ring 0)", "Looks up IDT[0x2E] -> nvme_dma_isr, validates RAM[0x8000+], writes EOI (0x20) to Port 0x20", "PID=42 transitions BLOCKED -> READY"),
+    ("8", "User (Ring 3)", "IRET pops EIP (0x0444), CS (0x001B), and EFLAGS (restoring IF=1)", "Stack restored (ESP=0x8000); user resumes")
+]
+for r_idx, row_vals in enumerate(irq_rows):
+    for c_idx, val in enumerate(row_vals):
+        format_cell(irq_t.cell(r_idx + 1, c_idx), val, bold=(c_idx == 0), font_size=11)
+
 # ==========================================
 # 5. SOFTWARE ENGINEERING & DEPLOYMENT ARCHITECTURE
 # ==========================================
@@ -351,7 +369,7 @@ add_heading_1("5. Software Engineering & Deployment Architecture")
 add_body("The project is engineered as a zero-dependency standalone web platform and modern modular React application:")
 add_body(" https://smoothnoperator.github.io/OS-Visual-Simulation/standalone.html (Repository: https://github.com/SmoothnOperator/OS-Visual-Simulation)", bold_prefix="• Hosted GitHub Pages Live Prototype:")
 add_body(" A consolidated self-contained application file running directly in modern web browsers without internet access or Node.js runtime.", bold_prefix="• Zero-Install Offline Standalone (standalone.html):")
-add_body(" Modular component structure (DmaSimulator.jsx, InstructionCycleLab.jsx, PioRaceModal.jsx, CpuXrayModal.jsx) with Web Audio API procedural synthesis.", bold_prefix="• React 19 Vite Development Build:")
+add_body(" Modular component structure (DmaSimulator.jsx, InstructionCycleLab.jsx, PioRaceModal.jsx, IrqContextModal.jsx, CpuXrayModal.jsx) with Web Audio API procedural synthesis.", bold_prefix="• React 19 Vite Development Build:")
 
 # ==========================================
 # 6. EXPANDED CONCLUSION & ARCHITECTURAL INSIGHTS

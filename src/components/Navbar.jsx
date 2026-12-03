@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Zap, Cpu, Volume2, VolumeX, Maximize2, Minimize2 } from 'lucide-react';
 import { soundFx } from '../utils/audioSynthesizer';
 
-export default function Navbar({ activeTab, setActiveTab, onReboot, onOpenPioRace }) {
+export default function Navbar({ activeTab, setActiveTab, onReboot, onOpenPioRace, onOpenIrqFlow }) {
   const [sfxEnabled, setSfxEnabled] = useState(false);
   const [isCinemaMode, setIsCinemaMode] = useState(false);
 
@@ -157,6 +157,19 @@ export default function Navbar({ activeTab, setActiveTab, onReboot, onOpenPioRac
             title="Launch Live Architectural Benchmark: Programmed I/O vs DMA"
           >
             <span>🏎️</span> PIO vs DMA Race
+          </button>
+
+          <button
+            id="tabBtnIrqFlow"
+            className="tab-btn btn-cyber-kinetic"
+            style={{ border: '1px solid rgba(192, 132, 252, 0.45)', color: '#d8b4fe' }}
+            onClick={() => {
+              try { soundFx.playClick(); } catch (e) {}
+              if (onOpenIrqFlow) onOpenIrqFlow();
+            }}
+            title="Inspect Hardware Completion Interrupt (IRQ 14) & Kernel Context Switch"
+          >
+            <span>⚡</span> IRQ &amp; ISR Flow
           </button>
         </nav>
 

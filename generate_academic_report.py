@@ -530,6 +530,44 @@ Address 103: HALT           ; Termination</div>
     </tbody>
   </table>
 
+  <h2>4.4 Test Case 4: Hardware Interrupt (IRQ 14) &amp; Kernel ISR Context-Switch Trace</h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 10%;">Phase</th>
+        <th style="width: 16%;">Privilege Mode</th>
+        <th style="width: 44%;">Hardware &amp; Kernel Event</th>
+        <th style="width: 30%;">Stack &amp; Scheduler Impact</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1&ndash;2</strong></td>
+        <td>User (Ring 3)</td>
+        <td>DMA reaches TC=0, drops HOLD=0, asserts IRQ 14; 8259 PIC sets ISR[14]=1 and INTR=1</td>
+        <td>Waiting process remains BLOCKED</td>
+      </tr>
+      <tr>
+        <td><strong>3&ndash;4</strong></td>
+        <td>Ring 3 &rarr; Ring 0</td>
+        <td>CPU checks IF=1, pulses INTA, latches vector 0x2E, pushes EFLAGS/CS/EIP onto Kernel Stack</td>
+        <td>Kernel Stack ESP=0x7FF4; IF=0</td>
+      </tr>
+      <tr>
+        <td><strong>5&ndash;7</strong></td>
+        <td>Kernel (Ring 0)</td>
+        <td>Indexes IDT[0x2E] &rarr; nvme_dma_isr, validates RAM[0x8000+], writes EOI (0x20) to Port 0x20</td>
+        <td>PID=42 transitions BLOCKED &rarr; READY</td>
+      </tr>
+      <tr>
+        <td><strong>8</strong></td>
+        <td>User (Ring 3)</td>
+        <td>IRET pops EIP (0x0444), CS (0x001B), and EFLAGS (restoring IF=1)</td>
+        <td>Stack restored (ESP=0x8000); resumes</td>
+      </tr>
+    </tbody>
+  </table>
+
   <!-- SECTION 5 -->
   <h1>5. Software Engineering & Deployment Architecture</h1>
   <p>
@@ -898,12 +936,29 @@ for r_idx, row_vals in enumerate(pio_rows):
     for c_idx, val in enumerate(row_vals):
         format_cell(pio_t.cell(r_idx + 1, c_idx), val, bold=(c_idx == 0))
 
+add_heading_2("4.4 Test Case 4: Hardware Interrupt (IRQ 14) & Kernel ISR Context-Switch Trace")
+irq_t = doc.add_table(rows=5, cols=4)
+irq_t.alignment = WD_TABLE_ALIGNMENT.CENTER
+irq_cols = ["Phase", "Privilege Mode", "Hardware & Kernel Event", "Stack & OS Scheduler Impact"]
+for i, h in enumerate(irq_cols):
+    format_cell(irq_t.cell(0, i), h, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
+
+irq_rows = [
+    ("1–2", "User (Ring 3)", "DMA reaches TC=0, drops HOLD=0, asserts IRQ 14; 8259 PIC sets ISR[14]=1 and INTR=1", "Waiting process remains BLOCKED"),
+    ("3–4", "Ring 3 -> Ring 0", "CPU checks IF=1, pulses INTA, reads vector 0x2E, pushes EFLAGS/CS/EIP onto Kernel Stack", "Kernel Stack ESP=0x7FF4; IF=0"),
+    ("5–7", "Kernel (Ring 0)", "Looks up IDT[0x2E] -> nvme_dma_isr, validates RAM[0x8000+], writes EOI (0x20) to Port 0x20", "PID=42 transitions BLOCKED -> READY"),
+    ("8", "User (Ring 3)", "IRET pops EIP (0x0444), CS (0x001B), and EFLAGS (restoring IF=1)", "Stack restored (ESP=0x8000); user resumes")
+]
+for r_idx, row_vals in enumerate(irq_rows):
+    for c_idx, val in enumerate(row_vals):
+        format_cell(irq_t.cell(r_idx + 1, c_idx), val, bold=(c_idx == 0))
+
 # 5. Software Engineering
 add_heading_1("5. Software Engineering & Deployment Architecture")
 add_body("The project is engineered as a zero-dependency standalone web platform and modern modular React application:")
 add_body(" https://smoothnoperator.github.io/OS-Visual-Simulation/standalone.html (Repository: https://github.com/SmoothnOperator/OS-Visual-Simulation)", bold_prefix="• Hosted GitHub Pages Live Prototype:")
 add_body(" A consolidated self-contained application file running directly in modern web browsers without internet access or Node.js runtime.", bold_prefix="• Zero-Install Offline Standalone (standalone.html):")
-add_body(" Modular component structure (DmaSimulator.jsx, InstructionCycleLab.jsx, PioRaceModal.jsx, CpuXrayModal.jsx) with Web Audio API procedural synthesis.", bold_prefix="• React 19 Vite Development Build:")
+add_body(" Modular component structure (DmaSimulator.jsx, InstructionCycleLab.jsx, PioRaceModal.jsx, IrqContextModal.jsx, CpuXrayModal.jsx) with Web Audio API procedural synthesis.", bold_prefix="• React 19 Vite Development Build:")
 
 # 6. Conclusion
 add_heading_1("6. Conclusion & Architectural Insights")

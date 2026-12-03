@@ -4416,6 +4416,9 @@ body.cinema-mode-active main {
         <button class="tab-btn" id="tabBtnPioRace" onclick="openPioRaceModal()" style="border: 1px solid rgba(245, 158, 11, 0.45); color: #fbbf24;" title="Launch Live Architectural Benchmark: Programmed I/O vs DMA">
           <span>🏎️</span> PIO vs DMA Race
         </button>
+        <button class="tab-btn" id="tabBtnIrqFlow" onclick="openIrqContextModal()" style="border: 1px solid rgba(192, 132, 252, 0.45); color: #d8b4fe;" title="Inspect Hardware Completion Interrupt (IRQ 14) & Kernel Context Switch">
+          <span>⚡</span> IRQ &amp; ISR Flow
+        </button>
       </nav>
 
       <!-- FEATURE 4: FULLSCREEN PRESENTATION / CINEMA MODE TOGGLE -->
@@ -4430,6 +4433,7 @@ body.cinema-mode-active main {
       <button class="tab-btn" style="padding: 0.25rem 0.65rem; font-size: 0.72rem; border-radius: 9999px;" onclick="navigateTab('dma')">DMA</button>
       <button class="tab-btn" style="padding: 0.25rem 0.65rem; font-size: 0.72rem; border-radius: 9999px;" onclick="navigateTab('instruction')">INSTRUCTION CYCLE</button>
       <button class="tab-btn" style="padding: 0.25rem 0.65rem; font-size: 0.72rem; border-radius: 9999px; color: #fbbf24;" onclick="openPioRaceModal()">🏎️ PIO VS DMA</button>
+      <button class="tab-btn" style="padding: 0.25rem 0.65rem; font-size: 0.72rem; border-radius: 9999px; color: #d8b4fe;" onclick="openIrqContextModal()">⚡ IRQ FLOW</button>
 
       <button class="cinema-exit-btn" onclick="toggleCinemaMode()" title="Exit Cinema Mode (ESC)">✕ EXIT</button>
     </div>
@@ -4464,6 +4468,7 @@ body.cinema-mode-active main {
           <button class="btn btn-secondary" onclick="stepClockCycle()">⏭ Step Cycle</button>
           <button class="btn btn-secondary" onclick="resetSimulation()">↺ Reset</button>
           <button class="btn btn-secondary" onclick="openPioRaceModal()" style="border-color: #f59e0b; color: #fbbf24; background: rgba(245, 158, 11, 0.12); font-weight: 800;" title="Launch Live Architectural Benchmark: Programmed I/O vs DMA">🏎️ PIO vs DMA Race</button>
+          <button id="btnDmaIrqFlow" class="btn btn-secondary" onclick="openIrqContextModal()" style="border-color: #c084fc; color: #e9d5ff; background: rgba(192, 132, 252, 0.12); font-weight: 800;" title="Inspect Hardware Completion Interrupt (IRQ 14) & Kernel Context Switch">⚡ IRQ &amp; ISR Flow</button>
         </div>
 
         <div class="control-cluster">
@@ -5318,6 +5323,13 @@ body.cinema-mode-active main {
       document.getElementById('labelMasterStatus').className = 'badge-status badge-blue';
       document.getElementById('labelMasterStatus').innerText = 'CPU BUS MASTER';
 
+      const irqBtn = document.getElementById('btnDmaIrqFlow');
+      if (irqBtn) {
+        irqBtn.classList.remove('pulse-write');
+        irqBtn.style.background = 'rgba(192, 132, 252, 0.12)';
+        irqBtn.innerHTML = '⚡ IRQ &amp; ISR Flow';
+      }
+
       document.getElementById('narrationTitle').innerText = 'System Initialized';
       document.getElementById('narrationMsg').innerText = `DMA configured for ${blockSize}-byte transfer. CPU is currently bus master.`;
 
@@ -5501,6 +5513,13 @@ body.cinema-mode-active main {
       document.getElementById('wireCtrl').className = 'bus-physical-line';
       document.getElementById('wireData').className = 'bus-physical-line';
       document.getElementById('stateData').innerText = 'IDLE';
+
+      const irqBtn = document.getElementById('btnDmaIrqFlow');
+      if (irqBtn) {
+        irqBtn.classList.add('pulse-write');
+        irqBtn.style.background = 'rgba(192, 132, 252, 0.28)';
+        irqBtn.innerHTML = '⚡ View IRQ &amp; Context Switch';
+      }
     }
 
     function refreshMetrics() {
@@ -7292,12 +7311,396 @@ body.cinema-mode-active main {
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        const irqM = document.getElementById('irqContextModal');
+        if (irqM && irqM.style.display !== 'none') closeIrqContextModal();
         const raceM = document.getElementById('pioRaceModal');
         if (raceM && raceM.style.display !== 'none') closePioRaceModal();
         const xrayM = document.getElementById('cpuXrayModal');
         if (xrayM && xrayM.style.display !== 'none') closeCpuXray();
       }
     });
+  </script>
+
+  <!-- FEATURE 8: HARDWARE INTERRUPT (IRQ 14) & KERNEL ISR CONTEXT-SWITCH VISUALIZER -->
+  <div id="irqContextModal" class="cpu-xray-modal-backdrop" style="display: none;" onclick="closeIrqContextModal()">
+    <div class="cpu-xray-dialog" style="max-width: 1040px; width: 96%;" onclick="event.stopPropagation()">
+      <div class="xray-header" style="border-bottom-color: var(--accent-cyan);">
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <span style="font-size: 1.5rem;">⚡</span>
+          <div>
+            <div style="font-size: 1.12rem; font-weight: 800; color: #ffffff;">
+              Hardware Interrupt (IRQ 14) &amp; Kernel ISR Context-Switch Visualizer
+            </div>
+            <div id="irqModalSub" style="font-size: 0.75rem; color: var(--text-muted);">
+              Post-DMA Hardware-to-OS Handoff (16-Byte Block Complete): 8259 PIC &rarr; IDT Lookup &rarr; Kernel Stack Frame &rarr; IRET
+            </div>
+          </div>
+        </div>
+        <button class="xray-close-btn" onclick="closeIrqContextModal()" title="Close IRQ Visualizer (ESC)">✕ CLOSE</button>
+      </div>
+
+      <!-- CONTROL BAR & 8-PHASE STEPPER -->
+      <div style="display: flex; flex-direction: column; gap: 0.65rem; padding: 0.75rem 1rem; background: rgba(0, 0, 0, 0.4); border: 1px solid var(--border-subtle); border-radius: 8px; margin: 0.75rem 0;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem;">
+          <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+            <span id="irqPhaseBadge" class="badge-status badge-cyan" style="font-size: 0.72rem; font-weight: 800;">PHASE 1 OF 8</span>
+            <span id="irqPhaseTitle" style="font-size: 0.92rem; font-weight: 800; color: #ffffff;">DMA Terminal Count &amp; IRQ 14 Assertion</span>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 0.45rem;">
+            <button id="btnIrqNext" class="btn btn-primary" style="padding: 0.4rem 0.9rem; font-size: 0.78rem; font-weight: 800;" onclick="stepIrqPhase()">⏭ Next Phase</button>
+            <button id="btnIrqAuto" class="btn btn-secondary" style="padding: 0.4rem 0.85rem; font-size: 0.78rem; border-color: var(--accent-blue);" onclick="toggleIrqAutoPlay()">▶ Auto-Trace</button>
+            <button class="btn btn-secondary" style="padding: 0.4rem 0.7rem; font-size: 0.78rem;" onclick="resetIrqTrace()" title="Reset to Phase 1">↺</button>
+          </div>
+        </div>
+
+        <div id="irqPhasePills" style="display: grid; grid-template-columns: repeat(8, 1fr); gap: 0.35rem;"></div>
+      </div>
+
+      <!-- 3-COLUMN HARDWARE-TO-OS PIPELINE GRID -->
+      <div style="display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 0.85rem; margin-bottom: 0.85rem;">
+        <!-- COL 1: PIC SIGNALS -->
+        <div style="background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(0, 82, 255, 0.3); border-radius: 8px; padding: 0.85rem; display: flex; flex-direction: column; gap: 0.55rem;">
+          <div style="font-size: 0.78rem; font-weight: 800; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.35rem;">
+            1. Hardware Interrupt Signals (PIC 8259)
+          </div>
+          <div id="irqSignalsList" style="display: flex; flex-direction: column; gap: 0.5rem;"></div>
+        </div>
+
+        <!-- COL 2: CPU PRIVILEGE & IDT -->
+        <div id="irqCpuCard" style="background: rgba(0, 210, 255, 0.05); border: 1px solid rgba(0, 210, 255, 0.35); border-radius: 8px; padding: 0.85rem; display: flex; flex-direction: column; gap: 0.6rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.35rem;">
+            <span style="font-size: 0.78rem; font-weight: 800; color: #ffffff; text-transform: uppercase; letter-spacing: 0.05em;">2. CPU Privilege &amp; IDT Vector</span>
+            <span id="irqCpuModeBadge" class="badge-status badge-cyan" style="font-size: 0.64rem;">USER (Ring 3)</span>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; font-family: var(--font-mono); font-size: 0.74rem;">
+            <div style="background: rgba(0,0,0,0.45); padding: 0.45rem; border-radius: 5px; border: 1px solid var(--border-subtle);">
+              <div style="font-size: 0.62rem; color: var(--text-muted);">Code Segment (CS)</div>
+              <div id="irqRegCs" style="font-weight: 900; color: var(--accent-cyan); font-size: 0.92rem;">0x001B</div>
+            </div>
+            <div style="background: rgba(0,0,0,0.45); padding: 0.45rem; border-radius: 5px; border: 1px solid var(--border-subtle);">
+              <div style="font-size: 0.62rem; color: var(--text-muted);">Inst Pointer (EIP)</div>
+              <div id="irqRegEip" style="font-weight: 900; color: var(--accent-cyan); font-size: 0.92rem;">0x0440</div>
+            </div>
+            <div style="background: rgba(0,0,0,0.45); padding: 0.45rem; border-radius: 5px; border: 1px solid var(--border-subtle);">
+              <div style="font-size: 0.62rem; color: var(--text-muted);">Stack Ptr (ESP)</div>
+              <div id="irqRegEsp" style="font-weight: 900; color: #fbbf24; font-size: 0.92rem;">0x8000</div>
+            </div>
+            <div style="background: rgba(0,0,0,0.45); padding: 0.45rem; border-radius: 5px; border: 1px solid var(--border-subtle);">
+              <div style="font-size: 0.62rem; color: var(--text-muted);">EFLAGS (IF Bit)</div>
+              <div id="irqRegIf" style="font-weight: 900; color: #10b981; font-size: 0.92rem;">IF = 1 (Enabled)</div>
+            </div>
+          </div>
+
+          <div id="irqIdtCard" style="background: rgba(0, 0, 0, 0.5); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 0.5rem 0.65rem; font-family: var(--font-mono); font-size: 0.7rem;">
+            <div style="display: flex; justify-content: space-between; color: var(--text-muted); font-size: 0.62rem; margin-bottom: 0.2rem;">
+              <span>IDT GATE ENTRY [VECTOR 0x2E]</span>
+              <span id="irqIdtStatus">STANDBY</span>
+            </div>
+            <div style="color: #e9d5ff; font-weight: 800;">0x2E &rarr; 0x0008:0xF0001A20 (nvme_dma_isr)</div>
+          </div>
+
+          <div id="irqInstrBox" style="background: rgba(0, 0, 0, 0.65); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 0.45rem 0.65rem; font-family: var(--font-mono); font-size: 0.72rem; color: #67e8f9; font-weight: 800;">
+            &gt; ADD EAX, EBX        ; User Thread Executing
+          </div>
+        </div>
+
+        <!-- COL 3: KERNEL STACK & OS SCHEDULER PCB -->
+        <div style="background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px; padding: 0.85rem; display: flex; flex-direction: column; gap: 0.6rem;">
+          <div style="font-size: 0.78rem; font-weight: 800; color: #10b981; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.35rem;">
+            3. Kernel Stack &amp; OS PCB
+          </div>
+
+          <div style="flex: 1; background: rgba(0, 0, 0, 0.5); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 0.5rem; display: flex; flex-direction: column; gap: 0.35rem; min-height: 132px;">
+            <div style="font-size: 0.64rem; color: var(--text-muted); font-family: var(--font-mono); display: flex; justify-content: space-between;">
+              <span>KERNEL STACK (SS:ESP)</span>
+              <span id="irqStackTop" style="color: #fbbf24;">TOP: 0x8000</span>
+            </div>
+            <div id="irqStackBody" style="display: flex; flex-direction: column; gap: 0.32rem; flex: 1; justify-content: center;"></div>
+          </div>
+
+          <div id="irqPcbCard" style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 6px; padding: 0.5rem 0.65rem;">
+            <div style="font-size: 0.62rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.18rem;">
+              🛡️ OS Kernel Process Table (PID = 42)
+            </div>
+            <div id="irqPcbVal" style="font-size: 0.76rem; font-weight: 900; color: #fde68a; font-family: var(--font-mono);">
+              BLOCKED (Waiting on Disk DMA)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPLANATION & VIVA INSIGHT FOOTER -->
+      <div style="background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(0, 210, 255, 0.3); border-radius: 8px; padding: 0.75rem 1rem;">
+        <div id="irqPhaseDesc" style="font-size: 0.82rem; color: #ffffff; margin-bottom: 0.4rem; line-height: 1.45;"></div>
+        <div style="font-size: 0.72rem; color: var(--text-secondary); border-top: 1px solid rgba(255,255,255,0.08); padding-top: 0.4rem;">
+          <strong>Faculty Viva Insight:</strong> Hardware interrupts bridge asynchronous silicon transfers (DMA) with synchronous OS scheduling. Saving <code>EFLAGS</code>, <code>CS</code>, and <code>EIP</code> onto the kernel stack ensures the interrupted user thread resumes at the exact next instruction without knowing a hardware disk driver executed in between.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // FEATURE 8: HARDWARE INTERRUPT (IRQ 14) & KERNEL ISR CONTEXT-SWITCH ENGINE
+    // =========================================================================
+    const IRQ_PHASES = [
+      {
+        step: 1, tag: 'TC=0 & BUS', title: 'DMA Terminal Count & IRQ 14 Assertion',
+        desc: 'Intel 8237 Byte Count reaches 0x0000. DMA drops HOLD=0 to yield the bus, CPU drops HLDA=0, and DMA pulls hardware IRQ 14 HIGH.',
+        mode: 'USER (Ring 3)', cs: '0x001B', eip: '0x0440', esp: '0x8000', ifFlag: 1, irq14: 1, intr: 0, inta: 0, eoi: 0,
+        stackItems: [], idtActive: false, pcbState: 'BLOCKED (Waiting on Disk DMA)', instr: 'ADD EAX, EBX        ; User Thread Executing'
+      },
+      {
+        step: 2, tag: '8259 PIC', title: 'PIC Prioritizes IRQ 14 & Raises INTR',
+        desc: 'The Intel 8259A Programmable Interrupt Controller masks lower priorities, sets In-Service bit ISR[14]=1, and asserts INTR=1 to the CPU.',
+        mode: 'USER (Ring 3)', cs: '0x001B', eip: '0x0444', esp: '0x8000', ifFlag: 1, irq14: 1, intr: 1, inta: 0, eoi: 0,
+        stackItems: [], idtActive: false, pcbState: 'BLOCKED (Waiting on Disk DMA)', instr: 'MOV ECX, [0x0900]   ; Finishing Current Instruction'
+      },
+      {
+        step: 3, tag: 'INTA ACK', title: 'CPU Checks IF=1 & Pulses INTA Acknowledge',
+        desc: 'At instruction boundary, CPU sees INTR=1 and IF=1. CPU pulses INTA low twice and reads Interrupt Vector 0x2E (INT 46) off the Data Bus.',
+        mode: 'TRANSITION → RING 0', cs: '0x001B', eip: '0x0444', esp: '0x8000', ifFlag: 1, irq14: 1, intr: 1, inta: 1, eoi: 0,
+        stackItems: [], idtActive: false, pcbState: 'BLOCKED (Waiting on Disk DMA)', instr: '[HW_CYCLE] INTA ← 1 ; Vector 0x2E Latched'
+      },
+      {
+        step: 4, tag: 'PUSH STACK', title: 'Push EFLAGS, CS, and Return EIP onto Kernel Stack',
+        desc: 'Hardware atomically pushes EFLAGS, CS (0x001B), and next EIP (0x0444) onto the Kernel Stack, and clears IF=0 to prevent nested preemption.',
+        mode: 'KERNEL (Ring 0)', cs: '0x0008', eip: '0x0444', esp: '0x7FF4', ifFlag: 0, irq14: 1, intr: 0, inta: 0, eoi: 0,
+        stackItems: [
+          { addr: '0x7FFC', label: 'EFLAGS', val: '0x00000246' },
+          { addr: '0x7FF8', label: 'USER CS', val: '0x001B' },
+          { addr: '0x7FF4', label: 'RET EIP', val: '0x0444' }
+        ],
+        idtActive: false, pcbState: 'BLOCKED (Waiting on Disk DMA)', instr: '[HW_PUSH] SS:ESP ← EFLAGS, CS, EIP (IF ← 0)'
+      },
+      {
+        step: 5, tag: 'IDT JUMP', title: 'Jump via IDT[0x2E] to DMA Driver ISR',
+        desc: 'CPU indexes Interrupt Descriptor Table entry 0x2E (offset 0x2E × 8) and loads CS:EIP with kernel handler 0x0008:0xF0001A20 (nvme_dma_isr).',
+        mode: 'KERNEL (Ring 0)', cs: '0x0008', eip: '0xF0001A20', esp: '0x7FF4', ifFlag: 0, irq14: 1, intr: 0, inta: 0, eoi: 0,
+        stackItems: [
+          { addr: '0x7FFC', label: 'EFLAGS', val: '0x00000246' },
+          { addr: '0x7FF8', label: 'USER CS', val: '0x001B' },
+          { addr: '0x7FF4', label: 'RET EIP', val: '0x0444' }
+        ],
+        idtActive: true, pcbState: 'BLOCKED (Waiting on Disk DMA)', instr: 'JMP [IDT + 0x2E*8]  ; Enter nvme_dma_isr()'
+      },
+      {
+        step: 6, tag: 'WAKE PCB', title: 'Wake Blocked I/O Process & Mark RAM Valid',
+        desc: 'Kernel ISR validates checksums for RAM[0x8000+], marks the DMA buffer ready, and moves Process PID=42 from BLOCKED queue to READY queue.',
+        mode: 'KERNEL (Ring 0)', cs: '0x0008', eip: '0xF0001A48', esp: '0x7FF4', ifFlag: 0, irq14: 0, intr: 0, inta: 0, eoi: 0,
+        stackItems: [
+          { addr: '0x7FFC', label: 'EFLAGS', val: '0x00000246' },
+          { addr: '0x7FF8', label: 'USER CS', val: '0x001B' },
+          { addr: '0x7FF4', label: 'RET EIP', val: '0x0444' }
+        ],
+        idtActive: true, pcbState: 'READY (Buffer 0x8000+ Validated)', instr: 'CALL wake_process(PID=42) ; Mark PCB READY'
+      },
+      {
+        step: 7, tag: 'PIC EOI', title: 'Send End-of-Interrupt (EOI = 0x20) to PIC',
+        desc: 'Before returning, the ISR writes 0x20 to PIC port 0x20 (OUT 0x20, 0x20), clearing ISR[14] so future disk interrupts can be serviced.',
+        mode: 'KERNEL (Ring 0)', cs: '0x0008', eip: '0xF0001A62', esp: '0x7FF4', ifFlag: 0, irq14: 0, intr: 0, inta: 0, eoi: 1,
+        stackItems: [
+          { addr: '0x7FFC', label: 'EFLAGS', val: '0x00000246' },
+          { addr: '0x7FF8', label: 'USER CS', val: '0x001B' },
+          { addr: '0x7FF4', label: 'RET EIP', val: '0x0444' }
+        ],
+        idtActive: false, pcbState: 'READY (Buffer 0x8000+ Validated)', instr: 'OUT 0x20, 0x20      ; Clear 8259 PIC ISR Bit 14'
+      },
+      {
+        step: 8, tag: 'IRET RESUME', title: 'Execute IRET & Resume User Program Seamlessly',
+        desc: 'IRET pops EIP (0x0444), CS (0x001B), and EFLAGS (restoring IF=1). ESP resets to 0x8000 and the user program continues with zero lost state.',
+        mode: 'USER (Ring 3)', cs: '0x001B', eip: '0x0444', esp: '0x8000', ifFlag: 1, irq14: 0, intr: 0, inta: 0, eoi: 0,
+        stackItems: [], idtActive: false, pcbState: 'RUNNING / READY (I/O Complete)', instr: 'IRET → Resume User Thread at 0x001B:0x0444'
+      }
+    ];
+
+    let irqPhaseIdx = 0;
+    let irqAutoTimer = null;
+
+    function openIrqContextModal() {
+      const m = document.getElementById('irqContextModal');
+      if (m) m.style.display = 'flex';
+      const sub = document.getElementById('irqModalSub');
+      if (sub) {
+        sub.innerHTML = `Post-DMA Hardware-to-OS Handoff (${blockSize}-Byte Block Complete): 8259 PIC &rarr; IDT Lookup &rarr; Kernel Stack Frame &rarr; IRET`;
+      }
+      renderIrqPhaseUI();
+    }
+
+    function closeIrqContextModal() {
+      const m = document.getElementById('irqContextModal');
+      if (m) m.style.display = 'none';
+      if (irqAutoTimer) {
+        clearInterval(irqAutoTimer);
+        irqAutoTimer = null;
+      }
+      const btn = document.getElementById('btnIrqAuto');
+      if (btn) btn.innerText = '▶ Auto-Trace';
+    }
+
+    function jumpToIrqPhase(idx) {
+      if (irqAutoTimer) {
+        clearInterval(irqAutoTimer);
+        irqAutoTimer = null;
+        const btn = document.getElementById('btnIrqAuto');
+        if (btn) btn.innerText = '▶ Auto-Trace';
+      }
+      irqPhaseIdx = idx;
+      renderIrqPhaseUI();
+    }
+
+    function stepIrqPhase() {
+      if (irqAutoTimer) {
+        clearInterval(irqAutoTimer);
+        irqAutoTimer = null;
+        const btn = document.getElementById('btnIrqAuto');
+        if (btn) btn.innerText = '▶ Auto-Trace';
+      }
+      irqPhaseIdx = irqPhaseIdx < IRQ_PHASES.length - 1 ? irqPhaseIdx + 1 : 0;
+      renderIrqPhaseUI();
+    }
+
+    function resetIrqTrace() {
+      jumpToIrqPhase(0);
+    }
+
+    function toggleIrqAutoPlay() {
+      const btn = document.getElementById('btnIrqAuto');
+      if (irqAutoTimer) {
+        clearInterval(irqAutoTimer);
+        irqAutoTimer = null;
+        if (btn) btn.innerText = '▶ Auto-Trace';
+        return;
+      }
+      if (irqPhaseIdx >= IRQ_PHASES.length - 1) irqPhaseIdx = 0;
+      renderIrqPhaseUI();
+      if (btn) btn.innerText = '⏸ Pause';
+      irqAutoTimer = setInterval(() => {
+        if (irqPhaseIdx < IRQ_PHASES.length - 1) {
+          irqPhaseIdx++;
+          renderIrqPhaseUI();
+        } else {
+          clearInterval(irqAutoTimer);
+          irqAutoTimer = null;
+          if (btn) btn.innerText = '▶ Auto-Trace';
+        }
+      }, 1350);
+    }
+
+    function renderIrqPhaseUI() {
+      const cur = IRQ_PHASES[irqPhaseIdx];
+      const isKernel = cur.mode.includes('KERNEL');
+
+      const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.innerText = txt; };
+      setTxt('irqPhaseBadge', `PHASE ${cur.step} OF ${IRQ_PHASES.length}`);
+      setTxt('irqPhaseTitle', cur.title);
+      setTxt('btnIrqNext', irqPhaseIdx >= IRQ_PHASES.length - 1 ? '↺ Restart Trace' : '⏭ Next Phase');
+
+      const descEl = document.getElementById('irqPhaseDesc');
+      if (descEl) {
+        descEl.innerHTML = `<strong style="color: var(--accent-cyan);">Phase ${cur.step} Hardware Event:</strong> ${cur.desc}`;
+      }
+
+      // Phase pills
+      const pillsEl = document.getElementById('irqPhasePills');
+      if (pillsEl) {
+        pillsEl.innerHTML = IRQ_PHASES.map((p, idx) => {
+          const active = idx === irqPhaseIdx;
+          const done = idx < irqPhaseIdx;
+          const border = active ? '1px solid var(--accent-cyan)' : done ? '1px solid rgba(16, 185, 129, 0.4)' : '1px solid var(--border-subtle)';
+          const bg = active ? 'rgba(0, 210, 255, 0.22)' : done ? 'rgba(16, 185, 129, 0.12)' : 'rgba(255, 255, 255, 0.03)';
+          const color = active ? '#ffffff' : done ? '#6ee7b7' : 'var(--text-muted)';
+          return `<button onclick="jumpToIrqPhase(${idx})" title="${p.title}" style="padding: 0.32rem 0.25rem; font-size: 0.62rem; font-weight: 800; font-family: var(--font-mono); border-radius: 4px; cursor: pointer; border: ${border}; background: ${bg}; color: ${color}; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">${p.step}. ${p.tag.split(' ')[0]}</button>`;
+        }).join('');
+      }
+
+      // Signals list
+      const sigList = document.getElementById('irqSignalsList');
+      if (sigList) {
+        const sigs = [
+          { label: 'DMA HOLD / HLDA', val: '0 (BUS RELEASED)', active: false, color: '#6ee7b7' },
+          { label: 'IRQ 14 (Disk Channel)', val: cur.irq14 ? '1 (HIGH - ASSERTED)' : '0 (CLEARED)', active: cur.irq14 === 1, color: '#f59e0b' },
+          { label: '8259 PIC → CPU INTR', val: cur.intr ? '1 (INTR ACTIVE • VEC 0x2E)' : '0 (IDLE)', active: cur.intr === 1, color: '#00d2ff' },
+          { label: 'CPU → PIC INTA', val: cur.inta ? '0 (ACK PULSE • LATCHED)' : '1 (INACTIVE)', active: cur.inta === 1, color: '#c084fc' },
+          { label: 'PIC EOI (Port 0x20)', val: cur.eoi ? '0x20 WRITTEN (ISR CLEARED)' : 'PENDING / IDLE', active: cur.eoi === 1, color: '#10b981' }
+        ];
+        sigList.innerHTML = sigs.map(s => `
+          <div style="background: ${s.active ? 'rgba(0, 210, 255, 0.1)' : 'rgba(255, 255, 255, 0.03)'}; border: ${s.active ? '1px solid ' + s.color : '1px solid var(--border-subtle)'}; border-radius: 5px; padding: 0.42rem 0.6rem; display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 0.7rem;">
+            <span style="color: var(--text-muted);">${s.label}</span>
+            <span style="color: ${s.active ? s.color : 'var(--text-secondary)'}; font-weight: 800;">${s.val}</span>
+          </div>
+        `).join('');
+      }
+
+      // CPU Privilege Card
+      const cpuCard = document.getElementById('irqCpuCard');
+      if (cpuCard) {
+        cpuCard.style.background = isKernel ? 'rgba(192, 132, 252, 0.08)' : 'rgba(0, 210, 255, 0.05)';
+        cpuCard.style.borderColor = isKernel ? 'rgba(192, 132, 252, 0.45)' : 'rgba(0, 210, 255, 0.35)';
+      }
+      const modeBadge = document.getElementById('irqCpuModeBadge');
+      if (modeBadge) {
+        modeBadge.className = `badge-status ${isKernel ? 'badge-purple' : 'badge-cyan'}`;
+        modeBadge.innerText = cur.mode;
+      }
+
+      setTxt('irqRegCs', cur.cs);
+      setTxt('irqRegEip', cur.eip);
+      setTxt('irqRegEsp', cur.esp);
+      const csEl = document.getElementById('irqRegCs');
+      const eipEl = document.getElementById('irqRegEip');
+      if (csEl) csEl.style.color = isKernel ? '#c084fc' : 'var(--accent-cyan)';
+      if (eipEl) eipEl.style.color = isKernel ? '#c084fc' : 'var(--accent-cyan)';
+
+      const ifEl = document.getElementById('irqRegIf');
+      if (ifEl) {
+        ifEl.innerText = `IF = ${cur.ifFlag} (${cur.ifFlag ? 'Enabled' : 'Masked'})`;
+        ifEl.style.color = cur.ifFlag ? '#10b981' : '#f43f5e';
+      }
+
+      const idtCard = document.getElementById('irqIdtCard');
+      const idtStatus = document.getElementById('irqIdtStatus');
+      if (idtCard) {
+        idtCard.style.background = cur.idtActive ? 'rgba(192, 132, 252, 0.16)' : 'rgba(0, 0, 0, 0.5)';
+        idtCard.style.borderColor = cur.idtActive ? '#c084fc' : 'var(--border-subtle)';
+      }
+      if (idtStatus) {
+        idtStatus.innerText = cur.idtActive ? '● DISPATCHED' : 'STANDBY';
+        idtStatus.style.color = cur.idtActive ? '#e9d5ff' : 'var(--text-muted)';
+      }
+      setTxt('irqInstrBox', `> ${cur.instr}`);
+
+      // Stack Visualizer
+      setTxt('irqStackTop', `TOP: ${cur.esp}`);
+      const stackBody = document.getElementById('irqStackBody');
+      if (stackBody) {
+        if (cur.stackItems.length === 0) {
+          stackBody.innerHTML = `<div style="margin: auto; font-size: 0.7rem; color: var(--text-muted); text-align: center; font-style: italic;">${cur.step === 8 ? 'Frame Popped by IRET — Stack Restored (0x8000)' : 'Stack Clean — Waiting for Context Push'}</div>`;
+        } else {
+          stackBody.innerHTML = cur.stackItems.map(item => `
+            <div style="display: flex; justify-content: space-between; padding: 0.32rem 0.5rem; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 4px; font-family: var(--font-mono); font-size: 0.7rem;">
+              <span style="color: #fde68a; font-weight: 800;">${item.addr} [${item.label}]</span>
+              <span style="color: #ffffff; font-weight: 800;">${item.val}</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      // PCB Card
+      const pcbCard = document.getElementById('irqPcbCard');
+      const pcbVal = document.getElementById('irqPcbVal');
+      const ready = cur.pcbState.includes('READY');
+      if (pcbCard) {
+        pcbCard.style.background = ready ? 'rgba(16, 185, 129, 0.14)' : 'rgba(245, 158, 11, 0.1)';
+        pcbCard.style.borderColor = ready ? '#10b981' : 'rgba(245, 158, 11, 0.35)';
+      }
+      if (pcbVal) {
+        pcbVal.innerText = cur.pcbState;
+        pcbVal.style.color = ready ? '#6ee7b7' : '#fde68a';
+      }
+    }
   </script>
 
 </body>

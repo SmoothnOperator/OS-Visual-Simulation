@@ -4,7 +4,7 @@ import { soundFx } from '../utils/audioSynthesizer';
 import HardwareGaugesCluster from './HardwareGaugesCluster';
 import CpuXrayModal from './CpuXrayModal';
 
-export default function DmaSimulator({ onOpenPioRace }) {
+export default function DmaSimulator({ onOpenPioRace, onOpenIrqFlow }) {
   const [mode, setMode] = useState('burst');
   const [blockSize, setBlockSize] = useState(16);
   const [speed, setSpeed] = useState(700);
@@ -270,6 +270,21 @@ export default function DmaSimulator({ onOpenPioRace }) {
               title="Launch Live Architectural Benchmark: Programmed I/O vs DMA"
             >
               🏎️ PIO vs DMA Race
+            </button>
+          )}
+          {onOpenIrqFlow && (
+            <button
+              className={`btn btn-secondary btn-cyber-kinetic ${transferredBytes >= blockSize ? 'pulse-write' : ''}`}
+              onClick={onOpenIrqFlow}
+              style={{
+                borderColor: '#c084fc',
+                color: '#e9d5ff',
+                background: transferredBytes >= blockSize ? 'rgba(192, 132, 252, 0.28)' : 'rgba(192, 132, 252, 0.12)',
+                fontWeight: 800
+              }}
+              title="Inspect Hardware Completion Interrupt (IRQ 14) & Kernel Context Switch"
+            >
+              ⚡ {transferredBytes >= blockSize ? 'View IRQ & Context Switch' : 'IRQ & ISR Flow'}
             </button>
           )}
         </div>

@@ -4,6 +4,7 @@ import DmaSimulator from './components/DmaSimulator';
 import InstructionCycleLab from './components/InstructionCycleLab';
 import StartupBootScreen from './components/StartupBootScreen';
 import PioRaceModal from './components/PioRaceModal';
+import IrqContextModal from './components/IrqContextModal';
 
 const OPCODE_STREAM_LEFT = [
   '0x8000', 'DMA_BURST', 'HLDA=1', '0x4420', 'MOV AX,[BX]', '0x1000',
@@ -25,6 +26,7 @@ export default function App() {
   const [theme, setTheme] = useState('cyberpunk');
   const [showBootScreen, setShowBootScreen] = useState(true);
   const [showPioRace, setShowPioRace] = useState(false);
+  const [showIrqFlow, setShowIrqFlow] = useState(false);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -60,15 +62,26 @@ export default function App() {
         setActiveTab={setActiveTab}
         onReboot={() => setShowBootScreen(true)}
         onOpenPioRace={() => setShowPioRace(true)}
+        onOpenIrqFlow={() => setShowIrqFlow(true)}
       />
       <main>
-        {activeTab === 'dma' && <DmaSimulator onOpenPioRace={() => setShowPioRace(true)} />}
+        {activeTab === 'dma' && (
+          <DmaSimulator
+            onOpenPioRace={() => setShowPioRace(true)}
+            onOpenIrqFlow={() => setShowIrqFlow(true)}
+          />
+        )}
         {activeTab === 'instruction' && <InstructionCycleLab />}
       </main>
 
       {/* HEAD-TO-HEAD BENCHMARK: PROGRAMMED I/O VS DMA MODAL */}
       {showPioRace && (
         <PioRaceModal onClose={() => setShowPioRace(false)} />
+      )}
+
+      {/* HARDWARE INTERRUPT (IRQ 14) & KERNEL ISR CONTEXT SWITCH MODAL */}
+      {showIrqFlow && (
+        <IrqContextModal onClose={() => setShowIrqFlow(false)} />
       )}
       <footer style={{
         textAlign: 'center',

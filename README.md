@@ -50,6 +50,7 @@ d:\code\os visual\
 │   │   ├── DmaSimulator.jsx                 # DMA Engine, Bus Arbitration & 3 Modes
 │   │   ├── InstructionCycleLab.jsx          # CPU Fetch-Decode-Execute 31-Step Lab
 │   │   ├── PioRaceModal.jsx                 # Head-to-Head Benchmark: Programmed I/O vs DMA
+│   │   ├── IrqContextModal.jsx              # Hardware Interrupt (IRQ 14) & Kernel ISR Context Switch
 │   │   ├── CpuXrayModal.jsx                 # Silicon ALU & Core Register X-Ray Modal
 │   │   ├── HardwareGaugesCluster.jsx        # Interactive Bus/Bandwidth/Clock Gauges
 │   │   └── StartupBootScreen.jsx            # Cybernetic POST Boot Sequence
@@ -83,6 +84,9 @@ d:\code\os visual\
 ### 🏎️ Head-to-Head Architectural Race: Programmed I/O vs. DMA
 - **Dual-Lane Live Benchmark:** Compares CPU busy-wait polling (`IN AL, DX` / `TEST AL, 0x08` / `MOV [ES:DI], AL`, 24 cycles/byte) directly against autonomous Intel 8237 DMA streaming (1 cycle/byte + 8-clock setup) across 16 KB, 64 KB, and 256 KB workloads.
 - **Real-Time Telemetry:** Tracks user app UI responsiveness (`0 FPS stutter` vs `60 FPS smooth`), total clock cycles saved, and the **$24.0\times$ throughput speedup**.
+
+### ⚡ Hardware Interrupt (IRQ 14) & Kernel ISR Context-Switch Visualizer
+- **8-Phase Post-DMA Handoff:** Steps through Terminal Count (`TC=0`), `IRQ 14` assertion, Intel `8259A PIC` prioritization & `INTR`/`INTA` vector `0x2E` latching, hardware stack push (`EFLAGS`, `CS`, `EIP`), `IDT[0x2E]` dispatch to `nvme_dma_isr`, OS Process Table wakeup (`BLOCKED` $\rightarrow$ `READY`), `EOI (0x20)`, and `IRET` restore.
 
 ---
 

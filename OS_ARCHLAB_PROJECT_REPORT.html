@@ -500,6 +500,44 @@ Address 103: HALT           ; Termination</div>
     </tbody>
   </table>
 
+  <h2>4.4 Test Case 4: Hardware Interrupt (IRQ 14) &amp; Kernel ISR Context-Switch Trace</h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 10%;">Phase</th>
+        <th style="width: 16%;">Privilege Mode</th>
+        <th style="width: 44%;">Hardware &amp; Kernel Event</th>
+        <th style="width: 30%;">Stack &amp; Scheduler Impact</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1&ndash;2</strong></td>
+        <td>User (Ring 3)</td>
+        <td>DMA reaches TC=0, drops HOLD=0, asserts IRQ 14; 8259 PIC sets ISR[14]=1 and INTR=1</td>
+        <td>Waiting process remains BLOCKED</td>
+      </tr>
+      <tr>
+        <td><strong>3&ndash;4</strong></td>
+        <td>Ring 3 &rarr; Ring 0</td>
+        <td>CPU checks IF=1, pulses INTA, latches vector 0x2E, pushes EFLAGS/CS/EIP onto Kernel Stack</td>
+        <td>Kernel Stack ESP=0x7FF4; IF=0</td>
+      </tr>
+      <tr>
+        <td><strong>5&ndash;7</strong></td>
+        <td>Kernel (Ring 0)</td>
+        <td>Indexes IDT[0x2E] &rarr; nvme_dma_isr, validates RAM[0x8000+], writes EOI (0x20) to Port 0x20</td>
+        <td>PID=42 transitions BLOCKED &rarr; READY</td>
+      </tr>
+      <tr>
+        <td><strong>8</strong></td>
+        <td>User (Ring 3)</td>
+        <td>IRET pops EIP (0x0444), CS (0x001B), and EFLAGS (restoring IF=1)</td>
+        <td>Stack restored (ESP=0x8000); resumes</td>
+      </tr>
+    </tbody>
+  </table>
+
   <!-- SECTION 5 -->
   <h1>5. Software Engineering & Deployment Architecture</h1>
   <p>
