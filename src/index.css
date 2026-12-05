@@ -1383,9 +1383,7 @@ main {
 }
 
 [data-theme="studio"] header {
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+  background: rgba(255, 255, 255, 0.96);
   border-bottom: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
 }
@@ -1397,9 +1395,7 @@ main {
 [data-theme="studio"] .arch-spec-card,
 [data-theme="studio"] .era-stepper-container,
 [data-theme="studio"] .analogy-box {
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: rgba(255, 255, 255, 0.95);
   border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow: var(--shadow-card);
 }

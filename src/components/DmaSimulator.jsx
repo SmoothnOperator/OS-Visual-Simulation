@@ -318,6 +318,68 @@ export default function DmaSimulator({ onOpenPioRace, onOpenIrqFlow }) {
         onCycleClockFreq={handleCycleClockFreq}
       />
 
+      {/* LIVE PLAIN-ENGLISH HARDWARE NARRATION BANNER */}
+      <div
+        className="card-hud-corner"
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '0.75rem',
+          padding: '0.72rem 1rem',
+          marginBottom: '1rem',
+          borderRadius: '10px',
+          background: busOwner.includes('DMA')
+            ? 'rgba(16, 185, 129, 0.08)'
+            : 'rgba(14, 165, 233, 0.08)',
+          border: `1px solid ${busOwner.includes('DMA') ? 'rgba(16, 185, 129, 0.35)' : 'rgba(56, 189, 248, 0.32)'}`,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', flex: '1 1 420px' }}>
+          <span
+            style={{
+              width: '10px',
+              height: '10px',
+              borderRadius: '50%',
+              flexShrink: 0,
+              background: busOwner.includes('DMA') ? '#10b981' : '#38bdf8',
+            }}
+          />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.12rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: busOwner.includes('DMA') ? '#34d399' : '#38bdf8' }}>
+                {narration.title}
+              </span>
+              <span style={{ fontSize: '0.7rem', fontFamily: 'var(--font-mono)', color: '#94a3b8' }}>
+                • {transferredBytes}/{blockSize} Bytes Done
+              </span>
+            </div>
+            <span style={{ fontSize: '0.86rem', color: '#f1f5f9', lineHeight: 1.4 }}>
+              {narration.msg}
+            </span>
+          </div>
+        </div>
+
+        <div
+          style={{
+            fontSize: '0.75rem',
+            fontWeight: 700,
+            color: '#cbd5e1',
+            background: 'rgba(2, 6, 23, 0.55)',
+            border: '1px solid rgba(148, 163, 184, 0.25)',
+            padding: '0.35rem 0.7rem',
+            borderRadius: '6px',
+          }}
+        >
+          {String(mode).toLowerCase().includes('cycle')
+            ? '💡 Cycle Steal: DMA borrows 1 tick, then hands bus right back to CPU'
+            : String(mode).toLowerCase().includes('transp')
+              ? '💡 Transparent: DMA moves bytes only during CPU idle ticks (0 CPU stall)'
+              : '💡 Burst Mode: DMA locks bus to finish the entire transfer fastest'}
+        </div>
+      </div>
+
       {/* HARDWARE GRID */}
       <div className="layout-grid">
         {/* SCHEMATIC */}
