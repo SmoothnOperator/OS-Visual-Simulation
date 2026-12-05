@@ -16,6 +16,7 @@ import {
   Binary
 } from 'lucide-react';
 import { soundFx } from '../utils/audioSynthesizer';
+import CpuDatapathSvg from './CpuDatapathSvg';
 
 // Program memory instructions from Slide 5:
 // 100: LOAD 500  (Accumulator <- Memory[500] = 3456)
@@ -252,6 +253,9 @@ export default function InstructionCycleLab() {
         </div>
       </div>
 
+      {/* SECTION 1.5: LIVE ANIMATED SILICON DATAPATH DIAGRAM */}
+      <CpuDatapathSvg currentStep={currentStep} />
+
       {/* SECTION 2: INTERACTIVE HARDWARE TOPOLOGY GRID */}
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.35fr) minmax(0, 0.95fr)', gap: '1.25rem', marginBottom: '1.25rem' }}>
         
@@ -464,9 +468,9 @@ export default function InstructionCycleLab() {
                 <table className="cache-table">
                   <thead>
                     <tr>
-                      <th style="width: 25%;">Address</th>
-                      <th style="width: 45%;">Instruction</th>
-                      <th style="width: 30%;">State</th>
+                      <th style={{ width: '25%' }}>Address</th>
+                      <th style={{ width: '45%' }}>Instruction</th>
+                      <th style={{ width: '30%' }}>State</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -511,9 +515,9 @@ export default function InstructionCycleLab() {
                 <table className="cache-table">
                   <thead>
                     <tr>
-                      <th style="width: 25%;">Address</th>
-                      <th style="width: 35%;">Stored Value</th>
-                      <th style="width: 40%;">Description</th>
+                      <th style={{ width: '25%' }}>Address</th>
+                      <th style={{ width: '35%' }}>Stored Value</th>
+                      <th style={{ width: '40%' }}>Description</th>
                     </tr>
                   </thead>
                   <tbody>

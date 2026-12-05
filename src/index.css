@@ -1835,7 +1835,8 @@ main {
   }
 }
 
-.conduit-flowing {
+.conduit-flowing,
+.datapath-wire-flow {
   animation: conduitDash 0.8s infinite linear;
 }
 

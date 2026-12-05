@@ -1847,7 +1847,8 @@ main {
   }
 }
 
-.conduit-flowing {
+.conduit-flowing,
+.datapath-wire-flow {
   animation: conduitDash 0.8s infinite linear;
 }
 
@@ -4845,6 +4846,136 @@ body.cinema-mode-active main {
         </div>
       </div>
 
+      <!-- SECTION 1.5: LIVE ANIMATED SILICON DATAPATH DIAGRAM -->
+      <div class="cyber-panel card-hud-corner" style="margin-bottom: 1rem; padding: 0.85rem 1.1rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.55rem;">
+          <div style="display: flex; align-items: center; gap: 0.55rem;">
+            <span class="badge-status badge-cyan" style="font-size: 0.66rem;">LIVE SILICON DATAPATH</span>
+            <span style="font-size: 0.9rem; font-weight: 800; color: #ffffff;">Von Neumann Register-Transfer Bus Flow</span>
+          </div>
+          <div id="instDatapathSummary" style="font-family: var(--font-mono); font-size: 0.76rem; font-weight: 800; color: #00d2ff; background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(0, 210, 255, 0.35); padding: 0.22rem 0.6rem; border-radius: 4px;">
+            DATAFLOW: PC (100) ──▶ MAR (Load Instruction Address)
+          </div>
+        </div>
+
+        <svg id="instDatapathSvg" viewBox="0 0 880 238" style="width: 100%; height: auto; max-height: 235px; display: block; background: rgba(2, 6, 16, 0.75); border-radius: 6px; border: 1px solid rgba(0, 82, 255, 0.22);" role="img" aria-label="Live CPU Instruction Cycle Datapath Diagram">
+          <defs>
+            <marker id="dpArrowCyan" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#00d2ff" /></marker>
+            <marker id="dpArrowGreen" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#10b981" /></marker>
+            <marker id="dpArrowAmber" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#f59e0b" /></marker>
+            <marker id="dpArrowPurple" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#c084fc" /></marker>
+            <marker id="dpArrowDim" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#334155" /></marker>
+          </defs>
+
+          <!-- WIRE GLOW HALOS & BUS TRACES -->
+          <path id="dpGlow_pc_mar" d="M 156 43 L 258 43" fill="none" stroke="#00d2ff" stroke-width="6" opacity="0" stroke-linecap="round" />
+          <path id="dpWire_pc_mar" d="M 156 43 L 258 43" fill="none" stroke="#24344d" stroke-width="1.3" marker-end="url(#dpArrowDim)" stroke-linecap="round" />
+
+          <path id="dpGlow_pc_inc" d="M 90 18 L 90 7 L 170 7 L 170 30 L 156 30" fill="none" stroke="#00d2ff" stroke-width="6" opacity="0" stroke-linecap="round" stroke-linejoin="round" />
+          <path id="dpWire_pc_inc" d="M 90 18 L 90 7 L 170 7 L 170 30 L 156 30" fill="none" stroke="#24344d" stroke-width="1.3" marker-end="url(#dpArrowDim)" stroke-linecap="round" stroke-linejoin="round" />
+
+          <path id="dpGlow_ir_mar" d="M 156 105 L 208 105 L 208 55 L 258 55" fill="none" stroke="#f59e0b" stroke-width="6" opacity="0" stroke-linecap="round" stroke-linejoin="round" />
+          <path id="dpWire_ir_mar" d="M 156 105 L 208 105 L 208 55 L 258 55" fill="none" stroke="#24344d" stroke-width="1.3" marker-end="url(#dpArrowDim)" stroke-linecap="round" stroke-linejoin="round" />
+
+          <path id="dpGlow_mar_ram" d="M 410 43 L 706 43" fill="none" stroke="#f59e0b" stroke-width="6" opacity="0" stroke-linecap="round" />
+          <path id="dpWire_mar_ram" d="M 410 43 L 706 43" fill="none" stroke="#24344d" stroke-width="1.3" marker-end="url(#dpArrowDim)" stroke-linecap="round" />
+
+          <path id="dpGlow_ram_mdr" d="M 706 117 L 410 117" fill="none" stroke="#10b981" stroke-width="6" opacity="0" stroke-linecap="round" />
+          <path id="dpWire_ram_mdr" d="M 706 117 L 410 117" fill="none" stroke="#24344d" stroke-width="1.3" marker-end="url(#dpArrowDim)" stroke-linecap="round" />
+
+          <path id="dpGlow_mdr_ram" d="M 410 117 L 706 117" fill="none" stroke="#f59e0b" stroke-width="6" opacity="0" stroke-linecap="round" />
+          <path id="dpWire_mdr_ram" d="M 410 117 L 706 117" fill="none" stroke="#24344d" stroke-width="1.3" opacity="0" marker-end="url(#dpArrowDim)" stroke-linecap="round" />
+
+          <path id="dpGlow_mdr_ir" d="M 258 117 L 156 117" fill="none" stroke="#00d2ff" stroke-width="6" opacity="0" stroke-linecap="round" />
+          <path id="dpWire_mdr_ir" d="M 258 117 L 156 117" fill="none" stroke="#24344d" stroke-width="1.3" marker-end="url(#dpArrowDim)" stroke-linecap="round" />
+
+          <path id="dpGlow_ir_cu" d="M 90 142 L 90 166" fill="none" stroke="#f59e0b" stroke-width="6" opacity="0" stroke-linecap="round" />
+          <path id="dpWire_ir_cu" d="M 90 142 L 90 166" fill="none" stroke="#24344d" stroke-width="1.3" marker-end="url(#dpArrowDim)" stroke-linecap="round" />
+
+          <path id="dpGlow_cu_ctrl" d="M 156 226 L 680 226 L 680 192 L 706 192" fill="none" stroke="#10b981" stroke-width="6" opacity="0" stroke-linecap="round" stroke-linejoin="round" />
+          <path id="dpWire_cu_ctrl" d="M 156 226 L 680 226 L 680 192 L 706 192" fill="none" stroke="#24344d" stroke-width="1.3" marker-end="url(#dpArrowDim)" stroke-linecap="round" stroke-linejoin="round" />
+
+          <path id="dpGlow_mdr_alu" d="M 334 142 L 334 166" fill="none" stroke="#c084fc" stroke-width="6" opacity="0" stroke-linecap="round" />
+          <path id="dpWire_mdr_alu" d="M 334 142 L 334 166" fill="none" stroke="#24344d" stroke-width="1.3" marker-end="url(#dpArrowDim)" stroke-linecap="round" />
+
+          <path id="dpGlow_mdr_ac" d="M 410 128 L 565 128 L 565 166" fill="none" stroke="#c084fc" stroke-width="6" opacity="0" stroke-linecap="round" stroke-linejoin="round" />
+          <path id="dpWire_mdr_ac" d="M 410 128 L 565 128 L 565 166" fill="none" stroke="#24344d" stroke-width="1.3" marker-end="url(#dpArrowDim)" stroke-linecap="round" stroke-linejoin="round" />
+
+          <path id="dpGlow_ac_mdr" d="M 565 166 L 565 128 L 410 128" fill="none" stroke="#f59e0b" stroke-width="6" opacity="0" stroke-linecap="round" stroke-linejoin="round" />
+          <path id="dpWire_ac_mdr" d="M 565 166 L 565 128 L 410 128" fill="none" stroke="#24344d" stroke-width="1.3" opacity="0" marker-end="url(#dpArrowDim)" stroke-linecap="round" stroke-linejoin="round" />
+
+          <path id="dpGlow_alu_ac" d="M 410 192 L 492 192" fill="none" stroke="#c084fc" stroke-width="6" opacity="0" stroke-linecap="round" />
+          <path id="dpWire_alu_ac" d="M 410 192 L 492 192" fill="none" stroke="#24344d" stroke-width="1.3" marker-end="url(#dpArrowDim)" stroke-linecap="round" />
+
+          <!-- BUS LABELS -->
+          <text id="dpLblAddrBus" x="558" y="34" fill="#64748b" font-size="10" font-weight="700" font-family="monospace" text-anchor="middle">ADDRESS BUS (MAR → RAM)</text>
+          <text id="dpLblDataBus" x="558" y="108" fill="#64748b" font-size="10" font-weight="700" font-family="monospace" text-anchor="middle">DATA BUS (RAM ↔ MDR)</text>
+          <text id="dpLblCtrlBus" x="430" y="220" fill="#64748b" font-size="9.5" font-weight="700" font-family="monospace" text-anchor="middle">CONTROL BUS (STROBE IDLE)</text>
+
+          <!-- HARDWARE REGISTER BLOCKS -->
+          <g>
+            <rect id="dpNode_PC" x="24" y="18" width="132" height="50" rx="6" fill="rgba(6, 12, 26, 0.92)" stroke="rgba(56, 189, 248, 0.25)" stroke-width="1.2" />
+            <text x="34" y="35" fill="#94a3b8" font-size="9.5" font-weight="700" font-family="monospace">PC (Pointer)</text>
+            <text id="dpVal_PC" x="34" y="56" fill="#00d2ff" font-size="16" font-weight="900" font-family="monospace">100</text>
+          </g>
+
+          <g>
+            <rect id="dpNode_IR" x="24" y="92" width="132" height="50" rx="6" fill="rgba(6, 12, 26, 0.92)" stroke="rgba(56, 189, 248, 0.25)" stroke-width="1.2" />
+            <text x="34" y="109" fill="#94a3b8" font-size="9.5" font-weight="700" font-family="monospace">IR (Inst Reg)</text>
+            <text id="dpVal_IR" x="34" y="130" fill="#fbbf24" font-size="14" font-weight="900" font-family="monospace">---</text>
+          </g>
+
+          <g>
+            <rect id="dpNode_CU" x="24" y="166" width="132" height="52" rx="6" fill="rgba(6, 12, 26, 0.92)" stroke="rgba(56, 189, 248, 0.25)" stroke-width="1.2" />
+            <text x="34" y="183" fill="#94a3b8" font-size="9.5" font-weight="700" font-family="monospace">CONTROL UNIT</text>
+            <text id="dpVal_CU" x="34" y="204" fill="#38bdf8" font-size="12" font-weight="800" font-family="monospace">ADDR_LOAD</text>
+          </g>
+
+          <g>
+            <rect id="dpNode_MAR" x="258" y="18" width="152" height="50" rx="6" fill="rgba(6, 12, 26, 0.92)" stroke="rgba(56, 189, 248, 0.25)" stroke-width="1.2" />
+            <text x="268" y="35" fill="#94a3b8" font-size="9.5" font-weight="700" font-family="monospace">MAR (Addr Reg)</text>
+            <text id="dpVal_MAR" x="268" y="56" fill="#00d2ff" font-size="16" font-weight="900" font-family="monospace">100</text>
+          </g>
+
+          <g>
+            <rect id="dpNode_MDR" x="258" y="92" width="152" height="50" rx="6" fill="rgba(6, 12, 26, 0.92)" stroke="rgba(56, 189, 248, 0.25)" stroke-width="1.2" />
+            <text x="268" y="109" fill="#94a3b8" font-size="9.5" font-weight="700" font-family="monospace">MDR (Data Reg)</text>
+            <text id="dpVal_MDR" x="268" y="130" fill="#10b981" font-size="14.5" font-weight="900" font-family="monospace">---</text>
+          </g>
+
+          <g>
+            <rect id="dpNode_ALU" x="258" y="166" width="152" height="52" rx="6" fill="rgba(6, 12, 26, 0.92)" stroke="rgba(56, 189, 248, 0.25)" stroke-width="1.2" />
+            <text x="268" y="183" fill="#94a3b8" font-size="9.5" font-weight="700" font-family="monospace">ARITHMETIC ALU</text>
+            <text id="dpVal_ALU" x="268" y="204" fill="#94a3b8" font-size="12.5" font-weight="800" font-family="monospace">ALU STANDBY</text>
+          </g>
+
+          <g>
+            <rect id="dpNode_AC" x="492" y="166" width="146" height="52" rx="6" fill="rgba(6, 12, 26, 0.92)" stroke="rgba(56, 189, 248, 0.25)" stroke-width="1.2" />
+            <text x="502" y="183" fill="#94a3b8" font-size="9.5" font-weight="700" font-family="monospace">ACCUMULATOR (AC)</text>
+            <text id="dpVal_AC" x="502" y="205" fill="#c084fc" font-size="16" font-weight="900" font-family="monospace">0</text>
+          </g>
+
+          <g>
+            <rect id="dpNode_RAM" x="706" y="18" width="150" height="200" rx="7" fill="rgba(6, 12, 26, 0.92)" stroke="rgba(56, 189, 248, 0.25)" stroke-width="1.2" />
+            <text x="781" y="39" fill="#ffffff" font-size="12" font-weight="900" font-family="monospace" text-anchor="middle">MAIN MEMORY</text>
+            <text x="781" y="53" fill="#64748b" font-size="9.5" font-weight="700" font-family="monospace" text-anchor="middle">(Physical RAM)</text>
+
+            <rect x="718" y="66" width="126" height="32" rx="4" fill="rgba(0, 0, 0, 0.5)" stroke="rgba(0, 210, 255, 0.25)" />
+            <text x="726" y="80" fill="#94a3b8" font-size="8.5" font-family="monospace">TARGET ADDR:</text>
+            <text id="dpRamTarget" x="726" y="93" fill="#fbbf24" font-size="11" font-weight="800" font-family="monospace">RAM[100]</text>
+
+            <rect x="718" y="106" width="126" height="44" rx="4" fill="rgba(0, 0, 0, 0.5)" stroke="rgba(16, 185, 129, 0.25)" />
+            <text x="726" y="121" fill="#94a3b8" font-size="8.5" font-family="monospace">PROG: 100–103</text>
+            <text x="726" y="134" fill="#6ee7b7" font-size="9.5" font-weight="700" font-family="monospace">500: 3456 | 600: 1200</text>
+            <text id="dpRam700" x="726" y="146" fill="#00d2ff" font-size="9.5" font-weight="800" font-family="monospace">700: 0</text>
+
+            <rect id="dpRamStrobeBox" x="718" y="160" width="126" height="44" rx="4" fill="rgba(0, 0, 0, 0.5)" stroke="rgba(255,255,255,0.1)" />
+            <text x="726" y="175" fill="#94a3b8" font-size="8.5" font-family="monospace">MEMORY STROBE:</text>
+            <text id="dpRamStrobe" x="726" y="192" fill="#64748b" font-size="11" font-weight="900" font-family="monospace">IDLE</text>
+          </g>
+        </svg>
+      </div>
+
       <!-- SECTION 2: LIVE CPU REGISTERS & MAIN MEMORY WORKBENCH -->
       <div style="display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); gap: 1rem; margin-bottom: 1rem;">
 
@@ -6811,6 +6942,178 @@ body.cinema-mode-active main {
       if (fCard) fCard.style.background = step.phase === 'FETCH' ? 'rgba(0, 210, 255, 0.12)' : 'rgba(0,0,0,0.5)';
       if (dCard) dCard.style.background = step.phase === 'DECODE' ? 'rgba(245, 158, 11, 0.12)' : 'rgba(0,0,0,0.5)';
       if (eCard) eCard.style.background = step.phase === 'EXECUTE' ? 'rgba(16, 185, 129, 0.12)' : 'rgba(0,0,0,0.5)';
+
+      renderInstDatapath(step);
+    }
+
+    function resolveStandaloneDatapath(step) {
+      const id = step.id;
+      if (id === 'f1_1' || id === 'f2_1' || id === 'f3_1' || id === 'f4_1') {
+        return { wires: ['pc_mar'], nodes: ['PC', 'MAR'], summary: `PC (${step.pc}) ──▶ MAR (Load Instruction Address)`, color: '#00d2ff' };
+      }
+      if (id === 'f1_2' || id === 'f2_2' || id === 'f3_2') {
+        return { wires: ['mar_ram', 'cu_ctrl'], nodes: ['CU', 'MAR', 'RAM'], summary: `CU MemRead=1 & Address ${step.mar} ──▶ RAM`, color: '#10b981' };
+      }
+      if (id === 'f1_3' || id === 'f2_3' || id === 'f3_3' || id === 'f4_2' || id === 'e1_2' || id === 'e2_2') {
+        return { wires: ['ram_mdr'], nodes: ['RAM', 'MDR'], summary: `RAM[${step.mar}] (${step.mdr}) ──▶ MDR`, color: '#10b981' };
+      }
+      if (id === 'f1_4' || id === 'f2_4' || id === 'f3_4' || id === 'f4_3') {
+        return { wires: ['mdr_ir'], nodes: ['MDR', 'IR'], summary: `MDR (${step.mdr}) ──▶ IR`, color: '#00d2ff' };
+      }
+      if (id === 'f1_5' || id === 'f2_5' || id === 'f3_5') {
+        return { wires: ['pc_inc'], nodes: ['PC'], summary: `PC Auto-Increment ──▶ ${step.pc}`, color: '#00d2ff' };
+      }
+      if (id === 'd1_1' || id === 'd2_1' || id === 'd3_1' || id === 'd4_1') {
+        return { wires: ['ir_cu'], nodes: ['IR', 'CU'], summary: `IR (${step.ir}) ──▶ Control Unit Decode`, color: '#f59e0b' };
+      }
+      if (id === 'd1_2' || id === 'd2_2' || id === 'd3_2') {
+        return { wires: ['ir_cu', 'ir_mar'], nodes: ['IR', 'CU'], summary: `Operand Address Extracted from ${step.ir}`, color: '#f59e0b' };
+      }
+      if (id === 'e1_1' || id === 'e2_1') {
+        return { wires: ['ir_mar', 'mar_ram', 'cu_ctrl'], nodes: ['IR', 'MAR', 'CU', 'RAM'], summary: `MAR ← ${step.mar} & MemRead=1 ──▶ RAM`, color: '#10b981' };
+      }
+      if (id === 'e1_3') {
+        return { wires: ['mdr_ac'], nodes: ['MDR', 'AC'], summary: `MDR (${step.mdr}) ──▶ Accumulator (AC = ${step.ac})`, color: '#c084fc' };
+      }
+      if (id === 'e2_3') {
+        return { wires: ['mdr_alu', 'alu_ac'], nodes: ['MDR', 'ALU', 'AC'], summary: `ALU: 3456 + ${step.mdr} = 4656`, color: '#c084fc' };
+      }
+      if (id === 'e2_4') {
+        return { wires: ['alu_ac'], nodes: ['ALU', 'AC'], summary: `ALU Result 4656 ──▶ Accumulator (AC = ${step.ac})`, color: '#c084fc' };
+      }
+      if (id === 'e3_1') {
+        return { wires: ['ir_mar'], nodes: ['IR', 'MAR'], summary: `Target Address ${step.mar} ──▶ MAR`, color: '#f59e0b' };
+      }
+      if (id === 'e3_2') {
+        return { wires: ['ac_mdr'], nodes: ['AC', 'MDR'], summary: `AC (${step.ac}) ──▶ MDR (Prepare Memory Write)`, color: '#f59e0b' };
+      }
+      if (id === 'e3_3') {
+        return { wires: ['mar_ram', 'mdr_ram', 'cu_ctrl'], nodes: ['CU', 'MAR', 'MDR', 'RAM'], summary: `MemWrite=1: MDR (${step.mdr}) ──▶ RAM[${step.mar}]`, color: '#f59e0b' };
+      }
+      return { wires: [], nodes: ['IR', 'CU', 'RAM'], summary: 'HALT — Program Execution Complete (RAM[700] = 4656)', color: '#10b981' };
+    }
+
+    function renderInstDatapath(step) {
+      const dp = resolveStandaloneDatapath(step);
+      const activeSet = new Set(dp.wires);
+      const nodeSet = new Set(dp.nodes);
+      const ctrlColor = step.memWrite ? '#f59e0b' : '#10b981';
+
+      const sumEl = document.getElementById('instDatapathSummary');
+      if (sumEl) {
+        sumEl.textContent = 'DATAFLOW: ' + dp.summary;
+        sumEl.style.color = dp.color;
+        sumEl.style.borderColor = dp.color + '55';
+      }
+
+      const wireSpecs = {
+        pc_mar: '#00d2ff',
+        pc_inc: '#00d2ff',
+        ir_mar: '#f59e0b',
+        mar_ram: '#f59e0b',
+        ram_mdr: '#10b981',
+        mdr_ram: '#f59e0b',
+        mdr_ir: '#00d2ff',
+        ir_cu: '#f59e0b',
+        cu_ctrl: ctrlColor,
+        mdr_alu: '#c084fc',
+        mdr_ac: '#c084fc',
+        ac_mdr: '#f59e0b',
+        alu_ac: '#c084fc'
+      };
+
+      const markerFor = (col) => {
+        if (col === '#00d2ff') return 'url(#dpArrowCyan)';
+        if (col === '#10b981') return 'url(#dpArrowGreen)';
+        if (col === '#f59e0b') return 'url(#dpArrowAmber)';
+        return 'url(#dpArrowPurple)';
+      };
+
+      Object.entries(wireSpecs).forEach(([key, col]) => {
+        const wire = document.getElementById('dpWire_' + key);
+        const glow = document.getElementById('dpGlow_' + key);
+        if (!wire || !glow) return;
+
+        const on = activeSet.has(key);
+        let hiddenReverse = false;
+        if (key === 'mdr_ram' && !activeSet.has('mdr_ram')) hiddenReverse = true;
+        if (key === 'ram_mdr' && activeSet.has('mdr_ram')) hiddenReverse = true;
+        if (key === 'ac_mdr' && !activeSet.has('ac_mdr')) hiddenReverse = true;
+        if (key === 'mdr_ac' && activeSet.has('ac_mdr')) hiddenReverse = true;
+
+        if (hiddenReverse) {
+          wire.setAttribute('opacity', '0');
+          glow.setAttribute('opacity', '0');
+          wire.classList.remove('datapath-wire-flow');
+          return;
+        }
+
+        wire.setAttribute('opacity', '1');
+        if (on) {
+          wire.setAttribute('stroke', col);
+          wire.setAttribute('stroke-width', '2.5');
+          wire.setAttribute('stroke-dasharray', '8 6');
+          wire.setAttribute('marker-end', markerFor(col));
+          wire.classList.add('datapath-wire-flow');
+          glow.setAttribute('stroke', col);
+          glow.setAttribute('opacity', '0.22');
+        } else {
+          wire.setAttribute('stroke', '#24344d');
+          wire.setAttribute('stroke-width', '1.3');
+          wire.removeAttribute('stroke-dasharray');
+          wire.setAttribute('marker-end', 'url(#dpArrowDim)');
+          wire.classList.remove('datapath-wire-flow');
+          glow.setAttribute('opacity', '0');
+        }
+      });
+
+      const nodeAccents = {
+        PC: '#00d2ff',
+        IR: '#f59e0b',
+        CU: '#f59e0b',
+        MAR: '#00d2ff',
+        MDR: '#10b981',
+        ALU: '#c084fc',
+        AC: '#c084fc',
+        RAM: '#10b981'
+      };
+      Object.entries(nodeAccents).forEach(([nKey, accent]) => {
+        const rect = document.getElementById('dpNode_' + nKey);
+        if (!rect) return;
+        const on = nodeSet.has(nKey);
+        rect.setAttribute('fill', on ? 'rgba(0, 210, 255, 0.14)' : 'rgba(6, 12, 26, 0.92)');
+        rect.setAttribute('stroke', on ? accent : 'rgba(56, 189, 248, 0.25)');
+        rect.setAttribute('stroke-width', on ? '2.2' : '1.2');
+      });
+
+      const setText = (id, val, fill) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = val;
+        if (fill) el.setAttribute('fill', fill);
+      };
+
+      setText('dpVal_PC', String(step.pc));
+      setText('dpVal_IR', step.ir);
+      setText('dpVal_CU', step.phase === 'DECODE' ? 'DECODING...' : step.bus, step.phase === 'DECODE' ? '#fbbf24' : '#38bdf8');
+      setText('dpVal_MAR', String(step.mar));
+      setText('dpVal_MDR', step.mdr || 'EMPTY');
+      setText('dpVal_ALU', step.alu !== 'NONE' ? step.alu : 'ALU STANDBY', nodeSet.has('ALU') ? '#e9d5ff' : '#94a3b8');
+      setText('dpVal_AC', String(step.ac));
+      setText('dpRamTarget', 'RAM[' + step.mar + ']');
+
+      const data700El = document.getElementById('valData700');
+      const ram700Val = (step.memWrite === 1 && step.mar === 700) || (data700El && data700El.textContent === '4656') ? '4656' : '0';
+      setText('dpRam700', '700: ' + ram700Val);
+
+      const strobeText = step.memWrite ? 'MEM_WRITE = 1' : (step.memRead ? 'MEM_READ = 1' : 'IDLE');
+      setText('dpRamStrobe', strobeText, activeSet.has('cu_ctrl') ? ctrlColor : '#64748b');
+      const strobeBox = document.getElementById('dpRamStrobeBox');
+      if (strobeBox) strobeBox.setAttribute('stroke', activeSet.has('cu_ctrl') ? ctrlColor : 'rgba(255,255,255,0.1)');
+
+      setText('dpLblAddrBus', 'ADDRESS BUS (MAR → RAM)', activeSet.has('mar_ram') ? '#f59e0b' : '#64748b');
+      setText('dpLblDataBus', activeSet.has('mdr_ram') ? 'DATA BUS (MDR → RAM)' : 'DATA BUS (RAM ↔ MDR)', activeSet.has('ram_mdr') ? '#10b981' : (activeSet.has('mdr_ram') ? '#f59e0b' : '#64748b'));
+      setText('dpLblCtrlBus', `CONTROL BUS (${strobeText})`, activeSet.has('cu_ctrl') ? ctrlColor : '#64748b');
     }
 
     function stepInstructionMicroOp() {
