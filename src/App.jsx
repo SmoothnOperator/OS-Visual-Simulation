@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import DmaSimulator from './components/DmaSimulator';
 import InstructionCycleLab from './components/InstructionCycleLab';
+import OsEvolutionTimeMachine from './components/OsEvolutionTimeMachine';
 import StartupBootScreen from './components/StartupBootScreen';
 import PioRaceModal from './components/PioRaceModal';
 import IrqContextModal from './components/IrqContextModal';
@@ -72,6 +73,9 @@ export default function App() {
           />
         )}
         {activeTab === 'instruction' && <InstructionCycleLab />}
+        {activeTab === 'evolution' && (
+          <OsEvolutionTimeMachine onExploreDma={() => setActiveTab('dma')} />
+        )}
       </main>
 
       {/* HEAD-TO-HEAD BENCHMARK: PROGRAMMED I/O VS DMA MODAL */}
@@ -91,7 +95,7 @@ export default function App() {
         color: 'var(--text-muted)',
         fontSize: '0.85rem'
       }}>
-        OS-ArchLab • Operating System Overview Hardware Visualizer • DMA Transfer Modes & CPU Instruction Execution Cycle
+        OS-ArchLab • Operating System Overview Hardware Visualizer • DMA Modes, CPU Instruction Cycle &amp; OS Evolution Time Machine
       </footer>
     </>
   );

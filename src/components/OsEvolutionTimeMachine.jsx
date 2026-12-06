@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { Play, RotateCcw, Clock, Sparkles, Cpu, HardDrive } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Play, RotateCcw, Clock, Sparkles, Cpu, HardDrive, ArrowRight } from 'lucide-react';
+import { soundFx } from '../utils/audioSynthesizer';
 
 const ERAS = [
   {
@@ -100,25 +101,56 @@ const ERAS = [
   }
 ];
 
-export default function OsEvolutionTimeMachine() {
+export default function OsEvolutionTimeMachine({ onExploreDma }) {
   const [selectedEraId, setSelectedEraId] = useState(3); // Start at 3rd Gen (where DMA was born)
   const [isSimulating, setIsSimulating] = useState(false);
   const [simProgress, setSimProgress] = useState(0);
+  const timerRef = useRef(null);
 
   const era = ERAS.find(e => e.id === selectedEraId) || ERAS[2];
 
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, []);
+
+  const stopAndResetSim = () => {
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    setIsSimulating(false);
+    setSimProgress(0);
+  };
+
+  const handleSelectEra = (id) => {
+    try { soundFx.playClick(); } catch (e) {}
+    setSelectedEraId(id);
+    stopAndResetSim();
+  };
+
   const runEraSimulation = () => {
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+    }
+    try { soundFx.playClick(); } catch (e) {}
     setIsSimulating(true);
     setSimProgress(0);
 
     let progress = 0;
     const intervalSpeed = era.id === 1 ? 250 : (era.id === 2 ? 180 : (era.id === 3 ? 120 : (era.id === 4 ? 80 : 40)));
 
-    const timer = setInterval(() => {
+    timerRef.current = setInterval(() => {
       progress += 10;
       setSimProgress(progress);
+      try {
+        if (era.dmaPresent) soundFx.playDmaByteTransfer();
+        else soundFx.playClockTick();
+      } catch (e) {}
       if (progress >= 100) {
-        clearInterval(timer);
+        clearInterval(timerRef.current);
+        timerRef.current = null;
         setIsSimulating(false);
       }
     }, intervalSpeed);
@@ -132,11 +164,7 @@ export default function OsEvolutionTimeMachine() {
           <button
             key={item.id}
             className={`era-step-btn ${selectedEraId === item.id ? 'era-active' : ''}`}
-            onClick={() => {
-              setSelectedEraId(item.id);
-              setIsSimulating(false);
-              setSimProgress(0);
-            }}
+            onClick={() => handleSelectEra(item.id)}
           >
             <span className="era-year-badge">{item.gen}</span>
             <span className="era-name-title">{item.title}</span>
@@ -213,19 +241,31 @@ export default function OsEvolutionTimeMachine() {
 
           {/* SIMULATION BENCHMARK RUNNER */}
           <div style={{ background: 'var(--bg-surface-elevated)', border: '1px solid var(--border-strong)', borderRadius: 'var(--radius-md)', padding: '1.25rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem' }}>
               <span style={{ fontSize: '0.95rem', fontWeight: 800 }}>{era.simulationTitle}</span>
-              <button
-                className="btn btn-primary"
-                onClick={runEraSimulation}
-                disabled={isSimulating}
-              >
-                <Play size={16} /> {isSimulating ? 'Transferring...' : 'Simulate 100 KB Transfer'}
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <button
+                  className="btn btn-primary btn-cyber-kinetic"
+                  onClick={runEraSimulation}
+                  disabled={isSimulating}
+                >
+                  <Play size={16} /> {isSimulating ? 'Transferring...' : 'Simulate 100 KB Transfer'}
+                </button>
+                <button
+                  className="btn btn-secondary btn-cyber-kinetic"
+                  onClick={() => {
+                    try { soundFx.playClick(); } catch (e) {}
+                    stopAndResetSim();
+                  }}
+                  title="Reset simulation progress"
+                >
+                  <RotateCcw size={15} /> Reset
+                </button>
+              </div>
             </div>
 
             {/* LIVE HARDWARE ANIMATION MONITOR */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0.8rem', background: '#070d1a', border: '1px solid var(--border-strong)', borderRadius: 'var(--radius-sm)', gap: '1rem', overflow: 'hidden' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0.8rem', background: 'var(--bg-base)', border: '1px solid var(--border-strong)', borderRadius: 'var(--radius-sm)', gap: '1rem', overflow: 'hidden' }}>
               {era.id === 1 && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', fontSize: '0.88rem', color: 'var(--accent-amber)' }}>
                   <span className={isSimulating ? 'anim-punch-card' : ''}>🗃️ ═══[Punch Card Feed]═══&gt;</span>
@@ -269,7 +309,7 @@ export default function OsEvolutionTimeMachine() {
               )}
             </div>
 
-            <div style={{ height: '14px', background: '#e2e8f0', borderRadius: '7px', overflow: 'hidden', border: '1px solid var(--border-subtle)' }}>
+            <div style={{ height: '14px', background: 'var(--bg-base)', borderRadius: '7px', overflow: 'hidden', border: '1px solid var(--border-strong)' }}>
               <div
                 style={{
                   width: `${simProgress}%`,
@@ -339,13 +379,77 @@ export default function OsEvolutionTimeMachine() {
             </div>
           </div>
 
-          <div style={{ marginTop: '1.25rem', background: 'rgba(56, 189, 248, 0.08)', borderRadius: 'var(--radius-md)', padding: '1rem', fontSize: '0.88rem', lineHeight: 1.5 }}>
+          <div style={{ marginTop: '1.25rem', background: 'rgba(56, 189, 248, 0.08)', border: '1px solid rgba(56, 189, 248, 0.25)', borderRadius: 'var(--radius-md)', padding: '1rem', fontSize: '0.88rem', lineHeight: 1.5 }}>
             <strong style={{ color: 'var(--accent-blue)' }}>Key Takeaway for Faculty:</strong>
             <p style={{ marginTop: '0.35rem', color: 'var(--text-secondary)' }}>
               Without DMA (1st & 2nd Gen), computers were bottlenecked by slow peripheral I/O. The invention of DMA in the 3rd Gen (IBM 360) 
               unlocked <strong>multiprogramming</strong>, and the 5th Gen integrated everything into <strong>multicore silicon dies</strong>.
             </p>
+            {onExploreDma && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-cyber-kinetic"
+                style={{ marginTop: '0.75rem', fontSize: '0.78rem' }}
+                onClick={() => {
+                  try { soundFx.playClick(); } catch (e) {}
+                  onExploreDma();
+                }}
+              >
+                Inspect Live DMA Controller Modes <ArrowRight size={14} />
+              </button>
+            )}
           </div>
+        </div>
+      </div>
+
+      {/* CROSS-ERA CPU UTILIZATION & I/O PROGRESSION CHART */}
+      <div className="glass-card card-hud-corner">
+        <div className="card-heading" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Sparkles size={17} color="var(--accent-amber)" />
+            <span>Cross-Era CPU Utilization & I/O Evolution</span>
+          </div>
+          <span className="badge-status badge-blue" style={{ fontSize: '0.68rem' }}>
+            Click any era bar to jump
+          </span>
+        </div>
+
+        <div className="era-progression-list">
+          {ERAS.map((item) => {
+            const isSelected = item.id === selectedEraId;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`era-prog-row ${isSelected ? 'era-prog-active' : ''}`}
+                onClick={() => handleSelectEra(item.id)}
+              >
+                <div className="era-prog-label">
+                  <span className="era-prog-gen">{item.eraTag}</span>
+                  <span className="era-prog-io">{item.ioSpeed}</span>
+                </div>
+                <div className="era-prog-track">
+                  <div
+                    className="era-prog-fill"
+                    style={{
+                      width: `${item.cpuUtilization}%`,
+                      background: item.dmaPresent
+                        ? 'linear-gradient(90deg, var(--accent-blue), var(--accent-green))'
+                        : 'linear-gradient(90deg, var(--accent-red), var(--accent-amber))'
+                    }}
+                  />
+                </div>
+                <div className="era-prog-val">
+                  <span style={{ color: item.dmaPresent ? 'var(--accent-green)' : 'var(--accent-red)', fontWeight: 800 }}>
+                    {item.cpuUtilization}% CPU
+                  </span>
+                  <span className={`badge-status ${item.dmaPresent ? 'badge-green' : 'badge-red'}`} style={{ fontSize: '0.58rem', padding: '0.1rem 0.45rem' }}>
+                    {item.dmaPresent ? 'DMA' : 'PIO'}
+                  </span>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
     </section>

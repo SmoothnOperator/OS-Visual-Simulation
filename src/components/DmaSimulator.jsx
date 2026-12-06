@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Play, Pause, SkipForward, RotateCcw, Cpu, Layers, Activity, Clock, Database } from 'lucide-react';
 import { soundFx } from '../utils/audioSynthesizer';
+import { computeDmaTickTelemetry } from '../utils/dmaTelemetry';
 import HardwareGaugesCluster from './HardwareGaugesCluster';
 import CpuXrayModal from './CpuXrayModal';
+import DmaAnalyticsPanel from './DmaAnalyticsPanel';
 
 export default function DmaSimulator({ onOpenPioRace, onOpenIrqFlow }) {
   const [mode, setMode] = useState('burst');
@@ -57,6 +59,8 @@ export default function DmaSimulator({ onOpenPioRace, onOpenIrqFlow }) {
   const [dmaState, setDmaState] = useState('idle');
 
   const [ganttHistory, setGanttHistory] = useState([]);
+  const [telemetryHistory, setTelemetryHistory] = useState([]);
+  const [measuredRuns, setMeasuredRuns] = useState({});
   const [narration, setNarration] = useState({
     title: 'System Initialized',
     msg: 'DMA configured for 16-byte transfer. CPU is currently bus master.'
@@ -78,6 +82,7 @@ export default function DmaSimulator({ onOpenPioRace, onOpenIrqFlow }) {
   }, [isRunning, speed]);
 
   const handleModeChange = (newMode) => {
+    try { soundFx.playClick(); } catch (e) {}
     setMode(newMode);
     resetSimulation(newMode, blockSize);
   };
@@ -85,6 +90,7 @@ export default function DmaSimulator({ onOpenPioRace, onOpenIrqFlow }) {
   const handleSizeChange = (newSize) => {
     const size = parseInt(newSize, 10);
     setBlockSize(size);
+    setMeasuredRuns({});
     resetSimulation(mode, size);
   };
 
@@ -106,6 +112,7 @@ export default function DmaSimulator({ onOpenPioRace, onOpenIrqFlow }) {
     setCpuState('work');
     setDmaState('idle');
     setGanttHistory([]);
+    setTelemetryHistory([]);
 
     let note = 'Burst Mode: Transfers entire block continuously. CPU is stalled throughout.';
     if (targetMode === 'stealing') {
@@ -203,7 +210,38 @@ export default function DmaSimulator({ onOpenPioRace, onOpenIrqFlow }) {
       return updated;
     });
 
+    const nextMeasured = nextCpuWork + nextCpuStall;
+    const nextCpuUtil = nextMeasured > 0 ? Math.round((nextCpuWork / nextMeasured) * 100) : 100;
+    const tickStats = computeDmaTickTelemetry({
+      mode,
+      busOwner: nextBusOwner,
+      transferredBytes: nextTransferred,
+      blockSize,
+      currentClock: nextClock,
+      stressInjected,
+      pcieGen
+    });
+
+    setTelemetryHistory(prev => {
+      const updated = [
+        ...prev,
+        {
+          cycle: nextClock,
+          cpuUtilPct: nextCpuUtil,
+          busSaturation: tickStats.busSaturation,
+          bandwidthGb: tickStats.bandwidthGb,
+          progressPct: Math.min(100, Math.round((nextTransferred / blockSize) * 100))
+        }
+      ];
+      if (updated.length > 48) updated.shift();
+      return updated;
+    });
+
     if (nextTransferred >= blockSize) {
+      setMeasuredRuns(prev => ({
+        ...prev,
+        [mode]: { clocks: nextClock, cpuUtil: nextCpuUtil, blockSize }
+      }));
       setIsRunning(false);
       clearInterval(timerRef.current);
     }
@@ -1058,6 +1096,19 @@ export default function DmaSimulator({ onOpenPioRace, onOpenIrqFlow }) {
           </div>
         </div>
       </div>
+
+      {/* DMA MODE COMPARISON MATRIX & LIVE TELEMETRY CURVES */}
+      <DmaAnalyticsPanel
+        mode={mode}
+        blockSize={blockSize}
+        pcieGen={pcieGen}
+        currentClock={currentClock}
+        transferredBytes={transferredBytes}
+        cpuUtilization={cpuUtilization}
+        telemetryHistory={telemetryHistory}
+        measuredRuns={measuredRuns}
+        onSelectMode={handleModeChange}
+      />
 
       {/* CPU MICROARCHITECTURE X-RAY MODAL */}
       {showCpuXray && (

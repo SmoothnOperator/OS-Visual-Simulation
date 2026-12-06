@@ -1,5 +1,6 @@
 import React from 'react';
 import { Activity, Gauge, Zap } from 'lucide-react';
+import { computeDmaTickTelemetry } from '../utils/dmaTelemetry';
 
 export default function HardwareGaugesCluster({
   mode,
@@ -14,39 +15,15 @@ export default function HardwareGaugesCluster({
   clockFreqGhz = '3.20',
   onCycleClockFreq
 }) {
-  // 1. Bus Saturation Percentage
-  let busSaturation = 0;
-  if (stressInjected) {
-    busSaturation = 98;
-  } else if (busOwner.includes('DMA')) {
-    if (mode === 'burst') busSaturation = 96;
-    else if (mode === 'stealing') busSaturation = (currentClock % 2 === 1) ? 36 : 10;
-    else if (mode === 'transparent') busSaturation = 12;
-  } else {
-    busSaturation = mode === 'burst' ? 5 : 8;
-  }
-
-  // 2. Throughput Bandwidth (GB/s)
-  let bandwidthGb = '0.00';
-  let bandwidthPct = 0;
-  const multiplier = pcieGen === 'gen5' ? 2 : (pcieGen === 'legacy' ? 0.5 : 1);
-  const maxBw = (3.2 * multiplier).toFixed(2);
-
-  if (busOwner.includes('DMA') && transferredBytes < blockSize) {
-    if (mode === 'burst') {
-      bandwidthGb = (2.84 * multiplier).toFixed(2);
-      bandwidthPct = 88;
-    } else if (mode === 'stealing') {
-      bandwidthGb = (0.48 * multiplier).toFixed(2);
-      bandwidthPct = 25;
-    } else if (mode === 'transparent') {
-      bandwidthGb = (1.92 * multiplier).toFixed(2);
-      bandwidthPct = 65;
-    }
-  } else if (transferredBytes >= blockSize) {
-    bandwidthGb = maxBw;
-    bandwidthPct = 100;
-  }
+  const { busSaturation, bandwidthGb, bandwidthPct } = computeDmaTickTelemetry({
+    mode,
+    busOwner,
+    transferredBytes,
+    blockSize,
+    currentClock,
+    stressInjected,
+    pcieGen
+  });
 
   // 3. Instruction Pipeline Phase
   const phases = ['WRITEBACK', 'FETCH', 'DECODE', 'EXECUTE'];

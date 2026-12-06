@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Zap, Cpu, Volume2, VolumeX, Maximize2, Minimize2 } from 'lucide-react';
+import { Zap, Cpu, Clock, Volume2, VolumeX, Maximize2, Minimize2 } from 'lucide-react';
 import { soundFx } from '../utils/audioSynthesizer';
 
 export default function Navbar({ activeTab, setActiveTab, onReboot, onOpenPioRace, onOpenIrqFlow }) {
@@ -120,7 +120,7 @@ export default function Navbar({ activeTab, setActiveTab, onReboot, onOpenPioRac
         </div>
       </div>
 
-      <div className="header-nav-cluster" style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', flexShrink: 0 }}>
+      <div className="header-nav-cluster" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap', maxWidth: '100%', minWidth: 0 }}>
         <nav className="nav-tabs">
           <button
             id="tabBtnDma"
@@ -144,6 +144,19 @@ export default function Navbar({ activeTab, setActiveTab, onReboot, onOpenPioRac
             }}
           >
             <Cpu size={17} /> Instruction Cycle
+          </button>
+
+          <button
+            id="tabBtnEvolution"
+            className={`tab-btn btn-cyber-kinetic ${activeTab === 'evolution' ? 'active' : ''}`}
+            onClick={() => {
+              try { soundFx.playClick(); } catch (e) {}
+              setActiveTab('evolution');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            title="Explore 5 Generations of OS & Hardware I/O Evolution"
+          >
+            <Clock size={17} /> OS Evolution
           </button>
 
           <button
@@ -208,6 +221,17 @@ export default function Navbar({ activeTab, setActiveTab, onReboot, onOpenPioRac
             }}
           >
             Instruction Cycle
+          </button>
+
+          <button
+            className={`tab-btn ${activeTab === 'evolution' ? 'active' : ''}`}
+            style={{ padding: '0.25rem 0.65rem', fontSize: '0.72rem', borderRadius: '9999px' }}
+            onClick={() => {
+              setActiveTab('evolution');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          >
+            OS Evolution
           </button>
 
           <button className="cinema-exit-btn" onClick={toggleCinemaMode} title="Exit Cinema Mode (ESC)">
