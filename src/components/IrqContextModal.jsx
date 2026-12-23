@@ -261,7 +261,7 @@ export default function IrqContextModal({ blockSize = 16, onClose }) {
               </div>
             </div>
           </div>
-          <button className="xray-close-btn" onClick={onClose} title="Close IRQ Visualizer (ESC)">
+          <button type="button" className="xray-close-btn" onClick={onClose} title="Close IRQ Visualizer (ESC)" aria-label="Close IRQ Visualizer modal">
             <X size={16} />
           </button>
         </div>

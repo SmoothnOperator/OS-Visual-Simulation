@@ -26,7 +26,7 @@ export default function CpuXrayModal({ mode, cpuState, currentClock, onClose }) 
               </div>
             </div>
           </div>
-          <button className="xray-close-btn" onClick={onClose} title="Close X-Ray (ESC)">
+          <button type="button" className="xray-close-btn" onClick={onClose} title="Close X-Ray (ESC)" aria-label="Close CPU X-Ray modal">
             <X size={16} />
           </button>
         </div>
