@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' ws://localhost:* ws://127.0.0.1:*; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>OS-ArchLab: DMA Modes & CPU Instruction Cycle Architecture</title>
   <meta name="description" content="Interactive operating systems and computer architecture lab simulating Burst, Cycle Stealing, and Transparent DMA modes, CPU instruction cycles, IRQ/ISR handling, and PIO vs DMA benchmarks.">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -25,12 +26,7 @@
   }
   </script>
   <!-- GitHub Pages automatic fallback redirect to standalone interactive simulation -->
-  <script>
-    if (window.location.hostname.includes('github.io') && !window.location.pathname.endsWith('standalone.html')) {
-      var basePath = window.location.pathname.replace(/\/+$/, '');
-      window.location.replace(basePath + '/standalone.html');
-    }
-  </script>
+  <script src="./pages-redirect.js"></script>
   <!-- Google Fonts for ultra-clean typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
