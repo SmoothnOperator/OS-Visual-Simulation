@@ -139,7 +139,7 @@ export default function PioRaceModal({ onClose }) {
               </div>
             </div>
           </div>
-          <button className="xray-close-btn" onClick={onClose} title="Close Race Benchmark (ESC)">
+          <button type="button" className="xray-close-btn" onClick={onClose} title="Close Race Benchmark (ESC)" aria-label="Close PIO vs DMA Race modal">
             <X size={16} />
           </button>
         </div>

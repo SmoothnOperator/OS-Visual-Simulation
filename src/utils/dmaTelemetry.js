@@ -44,10 +44,10 @@ export function getPcieMultiplier(pcieGen = 'gen4') {
 
 export function computeDmaTickTelemetry({
   mode,
-  busOwner,
-  transferredBytes,
-  blockSize,
-  currentClock,
+  busOwner = '',
+  transferredBytes = 0,
+  blockSize = 16,
+  currentClock = 0,
   stressInjected = false,
   pcieGen = 'gen4'
 }) {
