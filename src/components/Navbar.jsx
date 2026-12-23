@@ -32,16 +32,28 @@ export default function Navbar({ activeTab, setActiveTab, onReboot, onOpenPioRac
     };
   }, [isCinemaMode]);
 
+  const playSafeClick = () => {
+    try {
+      soundFx.playClick();
+    } catch (err) {
+      console.warn('Audio feedback failed:', err);
+    }
+  };
+
   const toggleCinemaMode = () => {
     if (!document.fullscreenElement) {
       if (document.documentElement.requestFullscreen) {
-        document.documentElement.requestFullscreen().catch(() => {});
+        document.documentElement.requestFullscreen().catch((err) => {
+          console.warn('Fullscreen request failed:', err);
+        });
       }
       document.body.classList.add('cinema-mode-active');
       setIsCinemaMode(true);
     } else {
       if (document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
+        document.exitFullscreen().catch((err) => {
+          console.warn('Exit fullscreen failed:', err);
+        });
       }
       document.body.classList.remove('cinema-mode-active');
       setIsCinemaMode(false);
@@ -126,7 +138,7 @@ export default function Navbar({ activeTab, setActiveTab, onReboot, onOpenPioRac
             id="tabBtnDma"
             className={`tab-btn btn-cyber-kinetic ${activeTab === 'dma' ? 'active' : ''}`}
             onClick={() => {
-              try { soundFx.playClick(); } catch (e) {}
+              playSafeClick();
               setActiveTab('dma');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
@@ -138,7 +150,7 @@ export default function Navbar({ activeTab, setActiveTab, onReboot, onOpenPioRac
             id="tabBtnInstruction"
             className={`tab-btn btn-cyber-kinetic ${activeTab === 'instruction' ? 'active' : ''}`}
             onClick={() => {
-              try { soundFx.playClick(); } catch (e) {}
+              playSafeClick();
               setActiveTab('instruction');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
@@ -150,7 +162,7 @@ export default function Navbar({ activeTab, setActiveTab, onReboot, onOpenPioRac
             id="tabBtnEvolution"
             className={`tab-btn btn-cyber-kinetic ${activeTab === 'evolution' ? 'active' : ''}`}
             onClick={() => {
-              try { soundFx.playClick(); } catch (e) {}
+              playSafeClick();
               setActiveTab('evolution');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
@@ -164,7 +176,7 @@ export default function Navbar({ activeTab, setActiveTab, onReboot, onOpenPioRac
             className="tab-btn btn-cyber-kinetic"
             style={{ border: '1px solid rgba(245, 158, 11, 0.4)', color: '#fbbf24' }}
             onClick={() => {
-              try { soundFx.playClick(); } catch (e) {}
+              playSafeClick();
               if (onOpenPioRace) onOpenPioRace();
             }}
             title="Launch Live Architectural Benchmark: Programmed I/O vs DMA"
@@ -177,7 +189,7 @@ export default function Navbar({ activeTab, setActiveTab, onReboot, onOpenPioRac
             className="tab-btn btn-cyber-kinetic"
             style={{ border: '1px solid rgba(192, 132, 252, 0.45)', color: '#d8b4fe' }}
             onClick={() => {
-              try { soundFx.playClick(); } catch (e) {}
+              playSafeClick();
               if (onOpenIrqFlow) onOpenIrqFlow();
             }}
             title="Inspect Hardware Completion Interrupt (IRQ 14) & Kernel Context Switch"

@@ -96,24 +96,23 @@ export default function InstructionCycleLab() {
   const [dataMemory, setDataMemory] = useState(INITIAL_DATA_MEMORY);
 
   const timerRef = useRef(null);
+  const nextStepRef = useRef(null);
   const currentStep = microOps[currentStepIndex];
 
-  // Auto-run stepper loop
-  useEffect(() => {
-    if (isPlaying) {
-      timerRef.current = setInterval(() => {
-        handleNextStep();
-      }, speed);
-      return () => clearInterval(timerRef.current);
+  const playSafeClick = () => {
+    try {
+      soundFx.playClick();
+    } catch (err) {
+      console.warn('Audio feedback failed:', err);
     }
-  }, [isPlaying, currentStepIndex, speed]);
+  };
 
   const handleNextStep = () => {
     if (currentStepIndex < microOps.length - 1) {
       const nextIdx = currentStepIndex + 1;
       const nextOp = microOps[nextIdx];
       setCurrentStepIndex(nextIdx);
-      try { soundFx.playClick(); } catch (e) {}
+      playSafeClick();
 
       // Handle memory write back
       if (nextOp.writeTarget) {
@@ -123,20 +122,41 @@ export default function InstructionCycleLab() {
       setIsPlaying(false);
     }
   };
+  nextStepRef.current = handleNextStep;
 
-  const handlePrevStep = () => {
-    if (currentStepIndex > 0) {
-      setCurrentStepIndex(currentStepIndex - 1);
-      try { soundFx.playClick(); } catch (e) {}
+  // Auto-run stepper loop with clean teardown
+  useEffect(() => {
+    if (!isPlaying) {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
+      return;
     }
-  };
+
+    timerRef.current = setInterval(() => {
+      if (nextStepRef.current) {
+        nextStepRef.current();
+      }
+    }, speed);
+
+    return () => {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
+    };
+  }, [isPlaying, speed]);
 
   const handleReset = () => {
     setIsPlaying(false);
-    clearInterval(timerRef.current);
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
     setCurrentStepIndex(0);
     setDataMemory(INITIAL_DATA_MEMORY);
-    try { soundFx.playClick(); } catch (e) {}
+    playSafeClick();
   };
 
   // Skip to full cycle (Fetch / Decode / Execute)
@@ -144,7 +164,7 @@ export default function InstructionCycleLab() {
     const idx = microOps.findIndex(m => m.phase === targetPhase);
     if (idx !== -1) {
       setCurrentStepIndex(idx);
-      try { soundFx.playClick(); } catch (e) {}
+      playSafeClick();
     }
   };
 

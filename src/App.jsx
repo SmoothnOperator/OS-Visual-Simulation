@@ -22,16 +22,36 @@ const OPCODE_STREAM_RIGHT = [
   'MEM_READ', 'MDR_FETCH', 'IR_LOAD', 'CU_DECODE', 'ALU_ADD', 'STORE_700'
 ];
 
+const ALLOWED_THEMES = ['cyberpunk', 'studio', 'retro'];
+const DEFAULT_THEME = 'cyberpunk';
+
+function getInitialTheme() {
+  try {
+    const saved = localStorage.getItem('os_lab_theme');
+    if (saved && ALLOWED_THEMES.includes(saved)) {
+      return saved;
+    }
+  } catch (err) {
+    console.warn('Unable to read saved theme from localStorage:', err);
+  }
+  return DEFAULT_THEME;
+}
+
 export default function App() {
   const [activeTab, setActiveTab] = useState('dma');
-  const [theme, setTheme] = useState('cyberpunk');
+  const [theme, setTheme] = useState(getInitialTheme);
   const [showBootScreen, setShowBootScreen] = useState(true);
   const [showPioRace, setShowPioRace] = useState(false);
   const [showIrqFlow, setShowIrqFlow] = useState(false);
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('os_lab_theme', theme);
+    const safeTheme = ALLOWED_THEMES.includes(theme) ? theme : DEFAULT_THEME;
+    document.documentElement.setAttribute('data-theme', safeTheme);
+    try {
+      localStorage.setItem('os_lab_theme', safeTheme);
+    } catch (err) {
+      console.warn('Unable to persist theme to localStorage:', err);
+    }
   }, [theme]);
 
   return (
