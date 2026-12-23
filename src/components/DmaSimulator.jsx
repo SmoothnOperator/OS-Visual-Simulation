@@ -16,13 +16,21 @@ export default function DmaSimulator({ onOpenPioRace, onOpenIrqFlow }) {
   const [pcieGen, setPcieGen] = useState('gen4');
   const [clockFreqGhz, setClockFreqGhz] = useState('3.20');
 
+  const playSafeClick = () => {
+    try {
+      soundFx.playClick();
+    } catch (err) {
+      console.warn('Audio feedback failed:', err);
+    }
+  };
+
   const handleToggleStress = () => {
     setStressInjected(!stressInjected);
-    try { soundFx.playClick(); } catch (e) {}
+    playSafeClick();
   };
 
   const handleCyclePcieGen = () => {
-    try { soundFx.playClick(); } catch (e) {}
+    playSafeClick();
     if (pcieGen === 'gen4') {
       setPcieGen('gen5');
       setSpeed(350);
@@ -36,7 +44,7 @@ export default function DmaSimulator({ onOpenPioRace, onOpenIrqFlow }) {
   };
 
   const handleCycleClockFreq = () => {
-    try { soundFx.playClick(); } catch (e) {}
+    playSafeClick();
     if (clockFreqGhz === '3.20') {
       setClockFreqGhz('4.80');
       setSpeed(350);
@@ -82,7 +90,7 @@ export default function DmaSimulator({ onOpenPioRace, onOpenIrqFlow }) {
   }, [isRunning, speed]);
 
   const handleModeChange = (newMode) => {
-    try { soundFx.playClick(); } catch (e) {}
+    playSafeClick();
     setMode(newMode);
     resetSimulation(newMode, blockSize);
   };
